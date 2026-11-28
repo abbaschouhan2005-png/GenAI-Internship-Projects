@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Builder · Offline A4 PDF Maker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="badge">RESUME BUILDER</span>
+      <span class="sub">100% Offline · A4 Print-to-PDF (Selectable Text)</span>
+    </div>
+    <div class="top-actions">
+      <select id="templateSelect" aria-label="Choose template">
+        <option value="modern">Template 1: Modern Two-Column</option>
+        <option value="classic">Template 2: Classic Executive</option>
+        <option value="minimal">Template 3: Minimal Tech Grid</option>
+      </select>
+      <button class="btn" id="loadLongSampleBtn">Load 2-Page Sample</button>
+      <button class="btn" id="saveJsonBtn">Save Data (.json)</button>
+      <label class="btn">
+        Load Data
+        <input type="file" id="loadJsonInput" accept=".json,application/json" hidden />
+      </label>
+      <button class="btn btn-primary" id="exportPdfBtn">Export PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="editor-pane no-print">
+      <div class="card">
+        <h3>Drag Sections to Reorder</h3>
+        <p class="hint">Drag any section row (or use ↑/↓) to change its order on the live A4 resume.</p>
+        <ul id="sectionOrderList" class="order-list"></ul>
+      </div>
+
+      <div class="card">
+        <h3>Personal Details</h3>
+        <div class="form-grid">
+          <label>Full Name <input type="text" id="pName" /></label>
+          <label>Headline <input type="text" id="pHeadline" /></label>
+          <label>Email <input type="text" id="pEmail" /></label>
+          <label>Phone <input type="text" id="pPhone" /></label>
+          <label>Location <input type="text" id="pLocation" /></label>
+          <label>Links <input type="text" id="pLinks" /></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Professional Summary</h3>
+        <textarea id="pSummary" rows="3"></textarea>
+      </div>
+
+      <div class="card">
+        <h3>Skills (comma separated)</h3>
+        <textarea id="pSkills" rows="2"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Experience</h3>
+          <button class="btn btn-sm" id="addExpBtn">+ Add Role</button>
+        </div>
+        <div id="expEditor" class="repeat-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Projects</h3>
+          <button class="btn btn-sm" id="addProjBtn">+ Add Project</button>
+        </div>
+        <div id="projEditor" class="repeat-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Education</h3>
+          <button class="btn btn-sm" id="addEduBtn">+ Add Education</button>
+        </div>
+        <div id="eduEditor" class="repeat-list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Achievements & Certifications (one per line)</h3>
+        <textarea id="pAchievements" rows="3"></textarea>
+      </div>
+    </section>
+
+    <section class="preview-pane">
+      <div class="preview-hint no-print">
+        Live A4 Preview (210 × 297 mm) · Dashed blue line marks Page 1 → Page 2 break · Export uses crisp selectable PDF text
+      </div>
+      <div id="resumeSheet" class="a4-sheet tpl-modern"></div>
+    </section>
+  </main>
+
+  <script src="js/resume-core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

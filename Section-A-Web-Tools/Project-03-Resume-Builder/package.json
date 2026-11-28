@@ -1,0 +1,9 @@
+{
+  "name": "resume-builder",
+  "version": "1.0.0",
+  "description": "Offline A4 Resume Builder with 3 templates, drag-reorder sections, JSON save/load, and selectable Print-to-PDF.",
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs"
+  }
+}
