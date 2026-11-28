@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Studio · 100% Offline</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">PDF STUDIO</span>
+      <span>Offline Workspace</span>
+    </div>
+    <div class="file-meta">
+      <span id="fileName" class="file-name">No PDF loaded</span>
+      <span id="fileStats"></span>
+    </div>
+    <div class="topbar-actions">
+      <input type="file" id="openPdfInput" accept=".pdf,application/pdf" hidden />
+      <button class="btn" id="openPdfBtn">Open PDF</button>
+      <button class="btn" id="gen50Btn" title="Generate a harmless 50-page sample PDF offline">50-Page Sample</button>
+      <button class="btn" id="undoOverlayBtn" disabled>Undo Edit</button>
+      <button class="btn btn-primary" id="savePdfBtn" disabled>Save PDF</button>
+    </div>
+  </header>
+
+  <div class="subbar" id="subbar"></div>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <button class="group-btn active" data-group="organise">Organise <span class="group-count">9</span></button>
+      <button class="group-btn" data-group="edit">Edit <span class="group-count">9</span></button>
+      <button class="group-btn" data-group="stamp">Stamp <span class="group-count">4</span></button>
+      <button class="group-btn" data-group="convert">Convert <span class="group-count">3</span></button>
+      <button class="group-btn" data-group="finish">Finish <span class="group-count">4</span></button>
+
+      <div class="sidebar-footer">
+        <div><span class="offline-dot"></span><strong>Wi-Fi off ready</strong></div>
+        <div>Nothing leaves this laptop. All 29 tools run locally in your browser.</div>
+      </div>
+    </aside>
+
+    <section class="stage" id="stage">
+      <div class="empty-state" id="emptyState">
+        <h2>Your Offline PDF Studio</h2>
+        <p>
+          Open any PDF from your device, convert images into a PDF, or generate a 50-page test PDF to try all 29 tools across Organise, Edit, Stamp, Convert, and Finish.
+        </p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="emptyOpenBtn">Open PDF File</button>
+          <button class="btn" id="emptyImgToPdfBtn">Images to PDF</button>
+          <button class="btn" id="emptySampleBtn">Generate 50-Page Test PDF</button>
+        </div>
+      </div>
+
+      <div class="canvas-frame" id="canvasFrame" hidden>
+        <canvas id="pdfCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+      </div>
+
+      <div class="stage-controls" id="stageControls" hidden>
+        <button id="prevPageBtn">◀ Prev</button>
+        <span id="pageIndicator">Page 1 / 1</span>
+        <button id="nextPageBtn">Next ▶</button>
+        <button id="zoomOutBtn">−</button>
+        <span id="zoomIndicator">100%</span>
+        <button id="zoomInBtn">+</button>
+        <button id="applyEditsBtn" title="Bake current page edits into PDF">Apply Page Edits</button>
+      </div>
+    </section>
+
+    <aside class="thumbs-panel">
+      <div class="thumbs-header">
+        <span>Pages</span>
+        <button class="btn btn-sm" id="selectAllBtn">Select All</button>
+      </div>
+      <div class="thumbs-list" id="thumbsList"></div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Tool</h3>
+        <button class="btn btn-sm" id="modalCloseBtn">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="js/pdf-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

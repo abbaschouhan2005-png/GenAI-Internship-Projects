@@ -1,0 +1,15 @@
+{
+  "name": "pdf-studio",
+  "version": "1.0.0",
+  "description": "Offline-first PDF Studio with 29 tools across Organise, Edit, Stamp, Convert, and Finish.",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "3.11.174"
+  }
+}

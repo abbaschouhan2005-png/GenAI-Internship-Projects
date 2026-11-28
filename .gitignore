@@ -1,0 +1,35 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.next/
+out/
+*.apk
+*.aab
+.gradle/
+local.properties
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Media & temporary test files
+*.mp4
+*.mov
+*.avi
+*.mkv
+!**/sample*
+temp/
+tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.log
+.env
+.env.local
