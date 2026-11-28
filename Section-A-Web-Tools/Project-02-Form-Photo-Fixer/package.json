@@ -1,0 +1,9 @@
+{
+  "name": "form-photo-fixer",
+  "version": "1.0.0",
+  "description": "Offline exam photo and signature cropper, face-guide aligner, and exact-KB compressor.",
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs"
+  }
+}

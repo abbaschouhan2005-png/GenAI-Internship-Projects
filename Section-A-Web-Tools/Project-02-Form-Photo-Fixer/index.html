@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Form Photo Fixer · Offline Exam Photo & Signature Prep</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">FORM PHOTO FIXER</span>
+      <span class="subtitle">100% Offline · Photo & Signature Compressor</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="sampleAssetsBtn" title="Generate a large sample phone photo (3000×4000) & signature offline">Load Sample Phone Photo</button>
+      <button class="btn" id="customPresetBtn">+ Custom Preset</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="preset-bar card">
+      <div class="preset-select-wrap">
+        <label for="presetSelect"><strong>Form Preset</strong></label>
+        <select id="presetSelect"></select>
+        <span id="presetNotice" class="muted"></span>
+      </div>
+      <div class="mode-tabs">
+        <button class="tab-btn active" data-mode="photo">1. Photo</button>
+        <button class="tab-btn" data-mode="sign">2. Signature</button>
+      </div>
+    </section>
+
+    <section class="editor-grid">
+      <!-- Left: Crop & Face Guide -->
+      <div class="card crop-panel">
+        <div class="panel-header">
+          <h2 id="cropHeading">Crop Photo with Face Guide</h2>
+          <label class="btn btn-primary btn-sm">
+            Upload <span id="uploadLabel">Photo</span>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+          </label>
+        </div>
+
+        <div class="crop-stage" id="cropStage">
+          <canvas id="cropCanvas" width="420" height="420"></canvas>
+          <div class="empty-overlay" id="emptyOverlay">
+            <p>Drop or upload a phone photo here</p>
+            <small>Supports huge phone images (4000×3000+) completely offline</small>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <label>
+            Zoom
+            <input type="range" id="zoomRange" min="1" max="3.5" step="0.05" value="1" />
+          </label>
+          <label>
+            <input type="checkbox" id="faceGuideToggle" checked />
+            Show guide overlay
+          </label>
+          <label id="bwWrap" hidden>
+            <input type="checkbox" id="bwSignToggle" />
+            High-contrast ink
+          </label>
+          <button class="btn btn-sm" id="resetCropBtn">Center</button>
+        </div>
+        <p class="hint">Drag the image inside the frame to align your face inside the dashed oval (or signature inside the baseline box).</p>
+      </div>
+
+      <!-- Right: Live Output & Exact KB Meter -->
+      <div class="card output-panel">
+        <div class="panel-header">
+          <h2>Output & KB Check</h2>
+          <span id="statusBadge" class="status-pill">Waiting for image</span>
+        </div>
+
+        <div class="preview-box">
+          <img id="resultPreview" alt="Processed preview" hidden />
+          <div id="resultPlaceholder" class="muted">Preview will appear here</div>
+        </div>
+
+        <div class="spec-list">
+          <div class="spec-row">
+            <span>Target Dimensions</span>
+            <strong id="targetDims">—</strong>
+          </div>
+          <div class="spec-row">
+            <span>Allowed Size</span>
+            <strong id="targetLimit">—</strong>
+          </div>
+          <div class="spec-row">
+            <span>Compressed Size</span>
+            <strong id="actualSize">—</strong>
+          </div>
+        </div>
+
+        <div class="kb-meter">
+          <div class="kb-bar" id="kbBar"></div>
+        </div>
+        <div id="kbMessage" class="kb-message muted">Upload an image to compress to just under the KB limit.</div>
+
+        <div class="download-stack">
+          <button class="btn btn-primary" id="downloadCurrentBtn" disabled>Download Processed Photo</button>
+          <button class="btn" id="downloadBothBtn" disabled>Download Both (Photo + Signature)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Preset Modal -->
+  <div class="modal-backdrop" id="presetModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Custom Form Preset</h3>
+        <button class="btn btn-sm" id="closeModalBtn">✕</button>
+      </div>
+      <form id="customPresetForm" class="modal-body">
+        <label>Preset Name <input type="text" id="cpName" placeholder="e.g. State PSC 2026" required /></label>
+        <div class="grid-2">
+          <label>Photo Width (cm) <input type="number" id="cpPhotoW" value="3.5" step="0.1" min="1" required /></label>
+          <label>Photo Height (cm) <input type="number" id="cpPhotoH" value="4.5" step="0.1" min="1" required /></label>
+          <label>Photo Min KB <input type="number" id="cpPhotoMin" value="20" min="1" required /></label>
+          <label>Photo Max KB <input type="number" id="cpPhotoMax" value="50" min="5" required /></label>
+        </div>
+        <div class="grid-2">
+          <label>Signature Width (cm) <input type="number" id="cpSignW" value="4.0" step="0.1" min="1" required /></label>
+          <label>Signature Height (cm) <input type="number" id="cpSignH" value="2.0" step="0.1" min="1" required /></label>
+          <label>Sign Min KB <input type="number" id="cpSignMin" value="10" min="1" required /></label>
+          <label>Sign Max KB <input type="number" id="cpSignMax" value="20" min="5" required /></label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Preset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/fixer-core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

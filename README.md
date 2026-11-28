@@ -30,7 +30,7 @@ This repository houses all **17 projects** from **Week 2** of the Bharat Space E
 | # | Project | Difficulty | Status | Folder |
 | :-: | :--- | :---: | :---: | :--- |
 | **01** | **PDF Studio** — 29 offline PDF tools (Organise, Edit, Stamp, Convert, Finish) | `Tough` | ✅ Built | [Project-01-PDF-Studio](./Section-A-Web-Tools/Project-01-PDF-Studio) |
-| **02** | **Form Photo Fixer** — Exam photo & signature cropper with exact KB compression | `Medium` | ⬜ Planned | [Project-02-Form-Photo-Fixer](./Section-A-Web-Tools/Project-02-Form-Photo-Fixer) |
+| **02** | **Form Photo Fixer** — Exam photo & signature cropper with exact KB compression | `Medium` | ✅ Built | [Project-02-Form-Photo-Fixer](./Section-A-Web-Tools/Project-02-Form-Photo-Fixer) |
 | **03** | **Resume Builder** — Live A4 resume builder, 3 templates, drag-reorder, selectable PDF | `Medium` | ⬜ Planned | [Project-03-Resume-Builder](./Section-A-Web-Tools/Project-03-Resume-Builder) |
 | **04** | **CBT Mock Test Engine** — Exam simulator with palette, timer persistence & analytics | `Tough` | ⬜ Planned | [Project-04-CBT-Mock-Test-Engine](./Section-A-Web-Tools/Project-04-CBT-Mock-Test-Engine) |
 | **05** | **Scribbly Notes** — Realistic handwritten notebook generator with local fonts & PDF export | `Medium` | ⬜ Planned | [Project-05-Scribbly-Notes](./Section-A-Web-Tools/Project-05-Scribbly-Notes) |
@@ -84,8 +84,8 @@ This repository houses all **17 projects** from **Week 2** of the Bharat Space E
 
 ## 📊 Progress Tracker
 
-- **Total Projects**: `1 / 17` completed
-- **Section A (Web Tools)**: `1 / 5`
+- **Total Projects**: `2 / 17` completed
+- **Section A (Web Tools)**: `2 / 5`
 - **Section B (Phone Apps & Games)**: `0 / 3`
 - **Section C (Chrome Extensions)**: `0 / 6`
 - **Section D (Video, Skills & Design)**: `0 / 3`
