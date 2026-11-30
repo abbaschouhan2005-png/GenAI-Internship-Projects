@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>/viva · Interactive Oral Exam Simulator</title>
+  <style>
+    body { margin:0; font-family:ui-monospace,Consolas,monospace; background:#0f172a; color:#f8fafc; padding:24px; }
+    .term { max-width:760px; margin:0 auto; background:#020617; border:1px solid #334155; border-radius:14px; padding:22px; box-shadow:0 20px 50px rgba(0,0,0,.5); }
+    .head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:14px; }
+    select, input { background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:8px; padding:8px 10px; font:inherit; }
+    .log { min-height:280px; max-height:420px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; font-size:13.5px; line-height:1.5; margin-bottom:14px; }
+    .q { color:#93c5fd; font-weight:700; }
+    .u { color:#fde047; }
+    .ex { color:#86efac; }
+    .row { display:flex; gap:8px; }
+    .row input { flex:1; }
+    .btn { background:#7c3aed; color:#fff; border:none; border-radius:8px; padding:9px 16px; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="term">
+    <div class="head">
+      <div><strong>> /viva</strong> · Oral Examiner Skill Simulator</div>
+      <div style="display:flex;gap:8px;">
+        <select id="topicSelect">
+          <option value="thermo">thermo-notes.pdf (Thermodynamics)</option>
+          <option value="dsa">dsa-trees.md (Trees & Heaps)</option>
+          <option value="net">networks-tcp.md (TCP vs UDP)</option>
+        </select>
+        <button id="startBtn" class="btn">Start Viva</button>
+      </div>
+    </div>
+    <div id="log" class="log"></div>
+    <div class="row">
+      <input id="ansInput" type="text" placeholder="Type your oral answer and press Enter..." />
+      <button id="sendBtn" class="btn">Answer</button>
+    </div>
+  </div>
+
+  <script src="../../shared/internship-db.js"></script>
+  <script>
+    const BANKS = {
+      thermo: {
+        title: "Thermodynamics",
+        questions: [
+          { q: "Q1. State the Zeroth Law of Thermodynamics.", kw: ["equilibrium", "temperature", "thermal"], hint: "Page 4: Thermal equilibrium transitivity defines temperature." },
+          { q: "Q2. Why can no real engine beat Carnot efficiency?", kw: ["reversible", "friction", "carnot", "tc", "th"], hint: "Page 14: Friction lowers real engines, and even an ideal reversible engine is bounded by 1 - Tc/Th." },
+          { q: "Q3. What is the maximum efficiency between 600 K and 300 K?", kw: ["50", "0.5", "half"], hint: "Page 15: eta = 1 - 300/600 = 50%." },
+          { q: "Q4. In an isothermal expansion of an ideal gas, what happens to internal energy dU?", kw: ["zero", "0", "constant"], hint: "Page 16: dU = 0 because U depends only on T." },
+          { q: "Q5. What is dS for an isolated system during a spontaneous irreversible process?", kw: ["> 0", "positive", "increase", "greater"], hint: "Page 17: Entropy strictly increases (dS > 0)." },
+        ],
+      },
+      dsa: {
+        title: "DSA Trees & Heaps",
+        questions: [
+          { q: "Q1. What invariant must every Binary Search Tree node satisfy?", kw: ["left", "right", "smaller", "greater"], hint: "Left subtree < node < right subtree." },
+          { q: "Q2. When does BST search degrade to O(n)?", kw: ["skew", "sorted", "linear", "unbalanced"], hint: "Inserting sorted keys creates a skewed chain of height n." },
+          { q: "Q3. What is the time complexity of buildHeap on N items?", kw: ["o(n)", "linear", "n"], hint: "Bottom-up heapify runs in O(N) time." },
+          { q: "Q4. Why choose a Trie over a HashMap for autocomplete?", kw: ["prefix", "lexicographic", "starts"], hint: "Tries support prefix traversal directly." },
+          { q: "Q5. How does an AVL tree restore balance after insertion?", kw: ["rotation", "rotate", "balance factor"], hint: "Single/double LL, RR, LR, RL rotations." },
+        ],
+      },
+      net: {
+        title: "Computer Networks",
+        questions: [
+          { q: "Q1. Name the 3 packets in a TCP connection handshake.", kw: ["syn", "ack"], hint: "SYN -> SYN-ACK -> ACK." },
+          { q: "Q2. Why do DNS queries usually run over UDP instead of TCP?", kw: ["latency", "fast", "handshake", "overhead", "small"], hint: "Single round-trip with no 3-way handshake overhead." },
+          { q: "Q3. What happens to TCP congestion window cwnd on packet loss?", kw: ["shrink", "halve", "decrease", "drop", "reset"], hint: "Multiplicative decrease reduces cwnd." },
+          { q: "Q4. What is head-of-line blocking in TCP?", kw: ["order", "wait", "lost", "block"], hint: "Later packets wait for one missing earlier packet." },
+          { q: "Q5. Which modern transport protocol solves TCP HOL blocking over UDP?", kw: ["quic", "http/3"], hint: "QUIC multiplexes independent streams over UDP." },
+        ],
+      },
+    };
+
+    let bank = BANKS.thermo;
+    let qIdx = 0;
+    let score = 0;
+    let reviseList = [];
+
+    const logEl = document.getElementById("log");
+    const ansInput = document.getElementById("ansInput");
+
+    function addLine(cls, text) {
+      const div = document.createElement("div");
+      div.className = cls;
+      div.textContent = text;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function startViva() {
+      bank = BANKS[document.getElementById("topicSelect").value];
+      qIdx = 0;
+      score = 0;
+      reviseList = [];
+      logEl.innerHTML = "";
+      addLine("", `Reading ${bank.title} notes. Asking 5 questions, one at a time.`);
+      addLine("q", bank.questions[0].q);
+      ansInput.disabled = false;
+      ansInput.focus();
+    }
+
+    function submitAnswer() {
+      const val = ansInput.value.trim();
+      if (!val || qIdx >= 5) return;
+      ansInput.value = "";
+      addLine("u", `> ${val}`);
+
+      const cur = bank.questions[qIdx];
+      const lower = val.toLowerCase();
+      const hits = cur.kw.filter((k) => lower.includes(k)).length;
+      if (hits >= 2) {
+        score += 1;
+        addLine("ex", `Examiner: Correct (+1). Strong explanation!`);
+      } else if (hits === 1) {
+        score += 0.5;
+        reviseList.push(cur.hint);
+        addLine("ex", `Examiner: Partly (+0.5). ${cur.hint}`);
+      } else {
+        reviseList.push(cur.hint);
+        addLine("ex", `Examiner: Missed (+0). ${cur.hint}`);
+      }
+
+      qIdx++;
+      if (qIdx < 5) {
+        addLine("q", bank.questions[qIdx].q);
+      } else {
+        ansInput.disabled = true;
+        addLine("ex", `Score: ${score}/5. ${reviseList.length ? "Revise: " + reviseList[0] : "Excellent mastery!"}`);
+        if (window.InternshipDB) {
+          window.InternshipDB.save("project-16", "viva_scores", `viva-${Date.now()}`, {
+            topic: bank.title,
+            score,
+            maxScore: 5,
+          });
+        }
+      }
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startViva);
+    document.getElementById("sendBtn").addEventListener("click", submitAnswer);
+    ansInput.addEventListener("keydown", (e) => { if (e.key === "Enter") submitAnswer(); });
+    startViva();
+  </script>
+</body>
+</html>

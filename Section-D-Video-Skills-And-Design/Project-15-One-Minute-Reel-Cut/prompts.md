@@ -1,6 +1,7 @@
 # Prompt Log — Project 15 · One-Minute Reel Cut
 
-Prompts used while planning, building, and testing this project.
-
 ## 1. Folder Initialization
-> Scaffolded `Section-D-Video-Skills-And-Design/Project-15-One-Minute-Reel-Cut` with requirements and verification checklist from the Week 2 GenAI Internship guide.
+> Scaffolded `Section-D-Video-Skills-And-Design/Project-15-One-Minute-Reel-Cut`.
+
+## 2. Edit Plan Engine, ASS Karaoke Captions & FFmpeg Pipeline (`reel_cut.py`, `edit-plan.html`, `test_reel_cut.py`)
+> Implemented silence/filler/retake detection capped under 60s without mid-sentence cuts, word-highlighted `.ass` caption generation, 9:16 `ffmpeg` filtergraph with intro title card and audio fades, interactive visual Edit Plan studio, and unit tests.

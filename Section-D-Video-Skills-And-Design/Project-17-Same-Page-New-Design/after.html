@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECHNOVA 2026</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2b;
+      --surface-2: #1a2338;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #f59e0b;
+      --accent-ink: #111827;
+      --violet: #7c3aed;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #581c87 55%, #1e1b4b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 44px 36px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #e2e8f0;
+      max-width: 52ch;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn:hover, .btn:focus-visible {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      outline: 2px solid #fde68a;
+      outline-offset: 2px;
+    }
+
+    .tags-strip {
+      margin: 6px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    .tracks-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+
+    .tracks-grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .tracks-grid li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 16px;
+      padding: 22px;
+      font-size: 0.96rem;
+      color: var(--muted);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+    }
+
+    .details-banner {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .details-banner p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    @media (max-width: 780px) {
+      .hero { padding: 28px 22px; }
+      .tracks-grid { grid-template-columns: 1fr; }
+      .details-banner { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell" id="top">
+    <header class="hero">
+      <h1>TECHNOVA 2026</h1>
+      <p class="hero-sub">Three days of robotics, code and music.</p>
+      <a class="btn" href="#register">Register now</a>
+      <p class="tags-strip">Robotics · Hackathon · Music night</p>
+    </header>
+
+    <section class="tracks-section">
+      <h2>Featured Tracks</h2>
+      <ul class="tracks-grid">
+        <li>Autonomous Robotics Arena — Build and race line-following bots for a ₹40,000 prize pool.</li>
+        <li>24-Hour GenAI Hackathon — Ship offline-first tools with your squad from Friday night to Saturday evening.</li>
+        <li>Acoustic & Indie Music Night — Open-air campus stage under the stars on Sunday at 7 PM.</li>
+      </ul>
+    </section>
+
+    <footer class="details-banner" id="register">
+      <div>
+        <h2>Event Details</h2>
+        <p>14–16 December 2026 · Main Auditorium & Innovation Lawn · Entry free with student ID.</p>
+      </div>
+      <a class="btn" href="#top">Claim your pass</a>
+    </footer>
+  </main>
+</body>
+</html>

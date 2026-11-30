@@ -1,0 +1,13 @@
+{
+  "title": "Agents Do The Work",
+  "segments": [
+    { "start": 0.0, "end": 4.2, "text": "Umm, so basically today I want to show you our offline AI workflow." },
+    { "start": 12.2, "end": 18.5, "text": "First, we built a local PDF studio that never uploads your marksheets." },
+    { "start": 18.7, "end": 23.0, "text": "First, we built a local PDF studio that never uploads your marksheets." },
+    { "start": 25.4, "end": 26.2, "text": "Umm" },
+    { "start": 28.0, "end": 39.5, "text": "Second, our browser extensions remove distractions and export clean markdown notes." },
+    { "start": 43.1, "end": 57.0, "text": "Every single tool runs on your own laptop with zero logins and zero servers." },
+    { "start": 59.5, "end": 74.2, "text": "You direct the edit plan like a film editor while the agent handles the heavy cuts." },
+    { "start": 76.0, "end": 95.0, "text": "This extra long bonus outro would push the reel past sixty seconds so it gets trimmed cleanly." }
+  ]
+}

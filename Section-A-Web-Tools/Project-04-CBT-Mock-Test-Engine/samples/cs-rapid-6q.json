@@ -1,0 +1,14 @@
+{
+  "title": "CS & GenAI Rapid Check (6 Questions)",
+  "durationMinutes": 10,
+  "positiveMarks": 2,
+  "negativeMarks": 0.5,
+  "questions": [
+    { "id": "CS1", "subject": "Algorithms", "prompt": "Time complexity of binary search on a sorted array of N elements is:", "options": ["O(1)", "O(log N)", "O(N)", "O(N log N)"], "answerIndex": 1 },
+    { "id": "CS2", "subject": "Algorithms", "prompt": "Which data structure operates in FIFO order?", "options": ["Stack", "Queue", "Binary Heap", "Trie"], "answerIndex": 1 },
+    { "id": "CS3", "subject": "Systems", "prompt": "Which HTTP status code indicates a resource was not found?", "options": ["200", "301", "404", "500"], "answerIndex": 2 },
+    { "id": "CS4", "subject": "Systems", "prompt": "Which browser API persists key-value strings across page reloads offline?", "options": ["sessionStorage only", "localStorage", "fetch()", "history.pushState"], "answerIndex": 1 },
+    { "id": "AI1", "subject": "GenAI", "prompt": "In attention mechanisms, Q, K, and V stand for:", "options": ["Query, Key, Value", "Queue, Kernel, Vector", "Quantile, Key, Variance", "Query, Knowledge, Vertex"], "answerIndex": 0 },
+    { "id": "AI2", "subject": "GenAI", "prompt": "What does RAG stand for in LLM applications?", "options": ["Random Attention Graph", "Retrieval-Augmented Generation", "Recursive Activation Gate", "Ranked Agent Grounding"], "answerIndex": 1 }
+  ]
+}

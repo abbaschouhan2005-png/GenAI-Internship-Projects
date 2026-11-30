@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>YouTube Focus Board</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>YouTube Focus Board</h1>
+      <div class="sub" id="todayTime">Today: 0 min</div>
+    </div>
+    <span class="gate-badge" id="gateStatus">Locked</span>
+  </header>
+
+  <section class="switches">
+    <label><input type="checkbox" id="swShorts" /> Hide Shorts</label>
+    <label><input type="checkbox" id="swRecs" /> Hide Recommendations</label>
+    <label><input type="checkbox" id="swComments" /> Hide Comments</label>
+    <label><input type="checkbox" id="swGate" /> "Why are you here?" 60m Gate</label>
+  </section>
+
+  <section class="card">
+    <div class="row-head">
+      <strong>Study List</strong>
+      <button id="addVideoBtn" class="btn-sm">+ Save Current Video</button>
+    </div>
+    <ul id="studyList" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <div class="row-head">
+      <strong>Timestamped Notes</strong>
+      <span id="curTsLabel" class="muted">00:00</span>
+    </div>
+    <div class="note-add">
+      <input type="text" id="noteInput" placeholder="Write note at current timestamp..." />
+      <button id="saveNoteBtn" class="btn-sm">Pin</button>
+    </div>
+    <ul id="notesList" class="list"></ul>
+  </section>
+
+  <script src="utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1437,19 +1437,33 @@
     }
 
     if (state.activeTool === "text") {
-      const txt = window.prompt("Enter text to place on page:");
-      if (txt) {
-        state.overlays.push({
-          type: "text",
-          text: txt,
-          xNorm: pt.x,
-          yNorm: pt.y,
-          fontSize: state.editOptions.fontSize,
-          color: state.editOptions.color,
-          bold: state.editOptions.bold,
-        });
-        redrawOverlay();
-      }
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `
+        <div class="field-row"><label>Text to place at selected point</label><input type="text" id="inlinePdfText" placeholder="Type text..." autofocus /></div>
+        <label><input type="checkbox" id="inlinePdfBold" /> Bold</label>
+      `;
+      openModal("Add Text", wrap, [
+        { label: "Cancel", onClick: (c) => c() },
+        {
+          label: "Place Text",
+          primary: true,
+          onClick: (close) => {
+            const txt = wrap.querySelector("#inlinePdfText").value.trim();
+            if (!txt) return;
+            state.overlays.push({
+              type: "text",
+              text: txt,
+              xNorm: pt.x,
+              yNorm: pt.y,
+              fontSize: state.editOptions.fontSize,
+              color: state.editOptions.color,
+              bold: wrap.querySelector("#inlinePdfBold").checked,
+            });
+            redrawOverlay();
+            close();
+          },
+        },
+      ]);
       return;
     }
 
@@ -1558,8 +1572,16 @@
   els.savePdfBtn.addEventListener("click", async () => {
     if (!requirePdf()) return;
     await commitOverlaysIfAny();
-    downloadBlob(state.pdfBytes, state.fileName.startsWith("edited-") ? state.fileName : `edited-${state.fileName}`);
-    showToast("Saved PDF locally.");
+    const outName = state.fileName.startsWith("edited-") ? state.fileName : `edited-${state.fileName}`;
+    downloadBlob(state.pdfBytes, outName);
+    if (window.InternshipDB) {
+      window.InternshipDB.save("project-01", "documents", outName, {
+        fileName: outName,
+        pages: state.pageCount,
+        sizeBytes: state.pdfBytes.byteLength,
+      });
+    }
+    showToast("Saved PDF locally & logged to Unified DB.");
   });
 
   els.prevPageBtn.addEventListener("click", async () => {

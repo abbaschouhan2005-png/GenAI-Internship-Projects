@@ -1,0 +1,9 @@
+{
+  "name": "cbt-mock-test-engine",
+  "version": "1.0.0",
+  "description": "Offline Computer-Based Test (CBT) Mock Exam Engine with palette, timer persistence, negative marking, and analytics.",
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs"
+  }
+}

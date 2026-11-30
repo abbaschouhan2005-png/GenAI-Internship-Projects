@@ -33,3 +33,5 @@ Desktop.ini
 *.log
 .env
 .env.local
+data/*.db
+data/*.db-*

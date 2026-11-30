@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBT Mock Test Engine · Offline Exam Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">CBT EXAM ENGINE</span>
+      <span id="examTitle" class="exam-title">Select or Load a Question File</span>
+    </div>
+    <div class="top-right">
+      <div class="timer-pill" id="timerPill" hidden>⏱ <span id="timerText">00:00</span></div>
+      <button class="btn btn-danger" id="submitExamBtn" hidden>Submit Test</button>
+      <button class="btn" id="newExamBtn" hidden>Load Another Test</button>
+    </div>
+  </header>
+
+  <!-- Start / Loader Screen -->
+  <main id="launcherView" class="launcher">
+    <div class="launcher-card">
+      <h1>Computer-Based Mock Test Engine</h1>
+      <p>Load any JSON or CSV question file and practise under real exam conditions. Mid-test answers and the countdown timer persist automatically across page refreshes.</p>
+
+      <div class="launcher-actions">
+        <label class="btn btn-primary">
+          Load Question File (.json / .csv)
+          <input type="file" id="questionFileInput" accept=".json,.csv" hidden />
+        </label>
+        <button class="btn" id="startSample1Btn">Run 15-Q JEE Sample (+4 / -1)</button>
+        <button class="btn" id="startSample2Btn">Run 6-Q CS Sample (+2 / -0.5)</button>
+      </div>
+
+      <div class="format-box">
+        <strong>Supported JSON / CSV Format</strong>
+        <pre>{
+  "title": "My Custom Test",
+  "durationMinutes": 20,
+  "positiveMarks": 4,
+  "negativeMarks": 1,
+  "questions": [
+    { "subject": "Physics", "prompt": "Unit of charge?", "options": ["Volt","Coulomb","Ohm","Tesla"], "answerIndex": 1 }
+  ]
+}</pre>
+      </div>
+    </div>
+  </main>
+
+  <!-- Active Exam Screen -->
+  <main id="examView" class="exam-grid" hidden>
+    <section class="question-pane">
+      <div class="subject-tabs" id="subjectTabs"></div>
+
+      <div class="q-header">
+        <span id="qMeta" class="q-meta">Physics · Q1 of 15</span>
+        <span id="qMarking" class="q-marking">+4 right, −1 wrong</span>
+      </div>
+
+      <div class="q-card">
+        <h2 id="qPrompt" class="q-prompt"></h2>
+        <div id="optionsList" class="options-list"></div>
+      </div>
+
+      <div class="q-actions">
+        <div class="left-acts">
+          <button class="btn" id="markReviewBtn">Mark for Review & Next</button>
+          <button class="btn" id="clearResponseBtn">Clear Response</button>
+        </div>
+        <div class="right-acts">
+          <button class="btn" id="prevQBtn">◀ Previous</button>
+          <button class="btn btn-primary" id="saveNextBtn">Save & Next ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="palette-pane">
+      <h3>Question Palette</h3>
+      <div class="legend">
+        <span><i class="dot st-answered"></i> Answered</span>
+        <span><i class="dot st-not-answered"></i> Visited</span>
+        <span><i class="dot st-marked"></i> Marked</span>
+        <span><i class="dot st-answered-marked"></i> Ans + Marked</span>
+        <span><i class="dot st-not-visited"></i> Not Visited</span>
+      </div>
+      <div id="paletteGrid" class="palette-grid"></div>
+      <div id="paletteCounts" class="palette-counts"></div>
+    </aside>
+  </main>
+
+  <!-- Result Analytics Screen -->
+  <main id="resultView" class="result-wrap" hidden>
+    <div class="result-summary card">
+      <div>
+        <h1>Exam Result Summary</h1>
+        <p id="resultSubtitle" class="muted"></p>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Subject-Wise Breakdown</h2>
+      <div class="table-wrap"><table id="subjectTable"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Question-by-Question Review & Time Spent</h2>
+      <div class="table-wrap"><table id="questionReviewTable"></table></div>
+    </div>
+  </main>
+
+  <script src="../../shared/internship-db.js"></script>
+  <script src="js/cbt-core.js"></script>
+  <script src="js/samples-bundle.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

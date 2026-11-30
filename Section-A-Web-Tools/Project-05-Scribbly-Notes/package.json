@@ -1,0 +1,9 @@
+{
+  "name": "scribbly-notes",
+  "version": "1.0.0",
+  "description": "Offline handwritten notebook page generator with local fonts, natural variation, multi-page flow, and PNG/PDF export.",
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs"
+  }
+}

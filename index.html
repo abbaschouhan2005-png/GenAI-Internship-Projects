@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenAI Internship Week 2 · All 17 Projects Portal</title>
+  <link rel="stylesheet" href="portal.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <span class="pill">BHARAT SPACE EDUCATION RESEARCH CENTRE · WEEK 2</span>
+        <span id="dbStatusBadge" class="db-pill">Unified DB: Connecting...</span>
+      </div>
+      <h1>All 17 GenAI Internship Projects — Live Hub</h1>
+      <p>Every web tool, phone PWA, Chrome extension package, video edit studio, skill simulator, and UI redesign connected to one shared database (`SQLite + IndexedDB Sync`).</p>
+      <div class="hero-controls">
+        <input type="search" id="searchInput" placeholder="Search any of the 17 projects (e.g. PDF, UPI, Chrome, Viva)..." />
+        <div class="filter-pills" id="filterPills">
+          <button class="f-btn active" data-sec="ALL">All (17)</button>
+          <button class="f-btn" data-sec="A">A · Web Tools (5)</button>
+          <button class="f-btn" data-sec="B">B · Phone Apps (3)</button>
+          <button class="f-btn" data-sec="C">C · Extensions (6)</button>
+          <button class="f-btn" data-sec="D">D · Video & Design (3)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="projectsGrid" class="projects-grid"></section>
+
+    <section class="db-panel">
+      <div class="db-head">
+        <div>
+          <h2>Unified Database Live Explorer</h2>
+          <p class="muted">Single shared database across all projects (`GenAI_Internship_Unified_DB` IndexedDB + `node:sqlite` REST API sync).</p>
+        </div>
+        <div class="db-actions">
+          <input type="text" id="apiBaseInp" placeholder="API URL (blank = same-origin / offline)" />
+          <button id="saveApiBtn" class="btn">Connect API</button>
+          <button id="syncDbBtn" class="btn">Sync Now</button>
+          <button id="exportDbBtn" class="btn btn-primary">Export DB (.json)</button>
+        </div>
+      </div>
+      <div id="dbSummary" class="db-summary"></div>
+      <div class="table-wrap">
+        <table id="dbTable">
+          <thead><tr><th>Project</th><th>Collection</th><th>Record ID</th><th>Summary</th><th>Updated</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Built by <strong>abbaschouhan2005-png</strong> · Instructor: Karan Bagul</span>
+    <a href="https://github.com/abbaschouhan2005-png/GenAI-Internship-Projects" target="_blank" rel="noopener">GitHub Repository ↗</a>
+  </footer>
+
+  <script src="shared/internship-db.js"></script>
+  <script src="portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Goblin",
+  "version": "1.0.0",
+  "description": "A mood-reactive goblin that puts ignored tabs to sleep without closing them, protects forms & Keep lists, and saves/restores sessions.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Tab Goblin"
+  },
+  "icons": {
+    "128": "icon128.png"
+  }
+}

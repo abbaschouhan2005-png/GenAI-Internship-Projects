@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#be185d" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" />
+  <title>Bill Book · Offline Shop Billing & UPI QR</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">BILL BOOK</span>
+      <span id="shopHeaderName">Sharma Stores</span>
+    </div>
+    <button class="btn btn-sm" id="editShopBtn">Shop & Catalog</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="newBill">New Bill</button>
+    <button class="tab" data-tab="history">Today & History</button>
+  </nav>
+
+  <!-- NEW BILL VIEW -->
+  <main id="newBillView" class="container">
+    <section class="card">
+      <div class="card-head">
+        <h2>Quick Tap Items</h2>
+        <span class="muted" id="billNumLabel">Bill #101</span>
+      </div>
+      <div id="catalogChips" class="catalog-chips"></div>
+      <div class="custom-item-row">
+        <input type="text" id="custItemName" placeholder="Custom item (e.g. Milk 1 L)" />
+        <input type="number" id="custItemPrice" placeholder="Price ₹" min="0" step="0.5" />
+        <button class="btn btn-primary" id="addCustomItemBtn">+ Add</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Current Bill Items</h2>
+      <div id="billItemsList" class="bill-items"></div>
+      <div class="totals-controls">
+        <label>Discount (%) <input type="number" id="discountInput" value="0" min="0" max="100" step="0.5" /></label>
+        <label>GST / Tax (%) <input type="number" id="taxInput" value="0" min="0" max="50" step="0.5" /></label>
+      </div>
+      <div class="totals-summary" id="totalsSummary"></div>
+      <button class="btn btn-primary btn-full" id="generateBillBtn">Generate Bill & UPI QR</button>
+    </section>
+
+    <section class="card receipt-card" id="receiptCard" hidden>
+      <div id="receiptPreview" class="receipt-preview"></div>
+      <canvas id="qrCanvas" width="220" height="220"></canvas>
+      <div id="upiLinkText" class="upi-uri"></div>
+      <div class="share-row">
+        <button class="btn btn-whatsapp" id="shareWhatsAppBtn">Share on WhatsApp (Image)</button>
+        <button class="btn" id="downloadReceiptBtn">Download PNG</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- HISTORY VIEW -->
+  <main id="historyView" class="container" hidden>
+    <section class="card sales-hero">
+      <div class="muted">Today's Total Sales</div>
+      <div id="todaySalesVal" class="sales-amount">₹0</div>
+      <div id="todayBillCount" class="muted">0 bills today · Saved offline</div>
+    </section>
+    <section class="card">
+      <h2>Saved Bills</h2>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <!-- SHOP & CATALOG MODAL -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Shop Profile & Item Catalog</h3>
+        <button class="btn btn-sm" id="closeShopModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Shop Name <input type="text" id="shopNameInp" /></label>
+        <label>Your UPI ID (for QR payments) <input type="text" id="shopUpiInp" placeholder="yourname@okaxis" /></label>
+        <label>Shop Phone / Note <input type="text" id="shopPhoneInp" /></label>
+        <hr />
+        <h4>Catalog Items</h4>
+        <div id="catalogEditor" class="catalog-editor"></div>
+        <div class="custom-item-row">
+          <input type="text" id="newCatName" placeholder="Item name (e.g. Sugar 1 kg)" />
+          <input type="number" id="newCatPrice" placeholder="₹" min="0" step="0.5" />
+          <button class="btn" id="addCatBtn">+ Add</button>
+        </div>
+        <button class="btn btn-primary btn-full" id="saveShopBtn">Save Shop Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/internship-db.js"></script>
+  <script src="js/qr-encoder.js"></script>
+  <script src="js/bill-core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

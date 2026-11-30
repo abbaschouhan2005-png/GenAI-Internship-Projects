@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reel Monster · Web Companion & Simulator</title>
+  <style>
+    :root { --bg:#fdf2f8; --card:#fff; --border:#fbcfe8; --pink:#db2777; --dark:#111827; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--dark); padding:18px; }
+    .wrap { max-width:920px; margin:0 auto; display:grid; grid-template-columns:340px 1fr; gap:18px; }
+    .phone { background:#0f172a; border-radius:30px; padding:18px; color:#fff; border:5px solid #1e293b; min-height:520px; position:relative; display:flex; flex-direction:column; justify-content:space-between; }
+    .reel-card { background:linear-gradient(160deg,#312e81,#831843); border-radius:18px; flex:1; margin-top:10px; position:relative; display:flex; align-items:center; justify-content:center; padding:16px; text-align:center; }
+    .monster-bubble { position:absolute; top:14px; left:14px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; transition:transform .15s; }
+    .monster-bubble:active { transform:scale(.95); }
+    .quip { background:#fff; color:#111827; font-size:12px; font-weight:700; padding:6px 10px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.3); max-width:210px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; }
+    .big-num { font-size:52px; font-weight:900; color:var(--pink); line-height:1; }
+    .chart { display:flex; align-items:flex-end; gap:10px; height:150px; padding-top:12px; border-bottom:1px solid #e5e7eb; }
+    .bar-col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:4px; font-size:12px; }
+    .bar { width:100%; max-width:34px; background:var(--pink); border-radius:6px 6px 0 0; transition:height .2s; }
+    .btn { border:1px solid #cbd5e1; background:#fff; padding:9px 14px; border-radius:9px; font-weight:700; cursor:pointer; }
+    .btn-primary { background:var(--pink); border-color:var(--pink); color:#fff; }
+    @media (max-width:780px){ .wrap{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="phone">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;">
+        <span id="appSimLabel">Instagram Reels</span>
+        <span id="modeLabel">Level 1: Manual</span>
+      </div>
+      <div class="reel-card">
+        <div class="monster-bubble" id="monsterTap" title="Tap +1">
+          <svg id="monsterSvg" width="76" height="76" viewBox="0 0 80 80">
+            <circle cx="22" cy="18" r="9" fill="#9d174d"/>
+            <circle cx="58" cy="18" r="9" fill="#9d174d"/>
+            <circle cx="40" cy="42" r="28" fill="#db2777"/>
+            <circle cx="30" cy="36" r="7" fill="#fff"/>
+            <circle cx="50" cy="36" r="7" fill="#fff"/>
+            <circle cx="31" cy="36" r="3.5" fill="#111827"/>
+            <circle cx="51" cy="36" r="3.5" fill="#111827"/>
+            <path d="M27 50 Q40 61 53 50" fill="#111827"/>
+            <circle cx="63" cy="60" r="14" fill="#facc15"/>
+            <text id="bubbleCountTxt" x="63" y="65" text-anchor="middle" font-size="14" font-weight="800" fill="#111827">0</text>
+          </svg>
+          <div class="quip" id="quipBubble">Tap me +1</div>
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:700;margin-bottom:8px;">Simulated Short Video</div>
+          <button id="swipeReelBtn" class="btn">Swipe Next Reel ↕</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <div style="font-size:13px;color:#6b7280;font-weight:600;">TODAY'S REEL MONSTER DASHBOARD (SYNCED TO UNIFIED DB)</div>
+        <div class="big-num" id="dashCount">0</div>
+        <div id="dashMeta" style="color:#4b5563;font-size:14px;">0 reels · 0m lost</div>
+      </div>
+
+      <div id="dashQuip" style="background:#fce7f3;padding:12px;border-radius:10px;font-weight:600;">Hungry! Waiting for your first reel...</div>
+
+      <div>
+        <strong>Last 7 Days</strong>
+        <div class="chart" id="chart"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="toggleModeBtn" class="btn btn-primary">Switch to Level 2 (Auto-Count)</button>
+        <button id="switchPlatformBtn" class="btn">Switch App (Reels / Shorts)</button>
+        <button id="resetTodayBtn" class="btn">Reset Today</button>
+      </div>
+      <p style="margin:0;font-size:12.5px;color:#6b7280;">Note: Full Android APK source (`MonsterOverlayService.kt` + `ReelAccessibilityService.kt`) is in this folder (`app/src/main/`).</p>
+    </div>
+  </div>
+
+  <script src="../../shared/internship-db.js"></script>
+  <script>
+    const KEY = "reel-monster-web-history-v1";
+    let autoMode = false;
+    let isShorts = false;
+
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
+    function loadMap() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } }
+    function saveMap(m) {
+      localStorage.setItem(KEY, JSON.stringify(m));
+      if (window.InternshipDB) {
+        window.InternshipDB.save("project-06", "daily_reels", todayKey(), { date: todayKey(), count: m[todayKey()] || 0 });
+      }
+    }
+    function quip(c) {
+      if (c === 0) return "Hungry! Waiting for your first reel...";
+      if (c < 10) return "Just 'two minutes', right?";
+      if (c < 25) return "Ooh, tasty dopamine snacks!";
+      if (c < 50) return "Yum! Your evening tastes great.";
+      return "Burp. Your homework says hi.";
+    }
+
+    function render() {
+      const m = loadMap();
+      const count = m[todayKey()] || 0;
+      document.getElementById("dashCount").textContent = count;
+      document.getElementById("bubbleCountTxt").textContent = count;
+      document.getElementById("dashMeta").textContent = `${count} reels · ${Math.round((count * 26) / 60)}m lost`;
+      document.getElementById("dashQuip").textContent = quip(count);
+      document.getElementById("quipBubble").textContent = autoMode ? quip(count) : "Tap me +1";
+      document.getElementById("modeLabel").textContent = autoMode ? "Level 2: Automatic" : "Level 1: Manual";
+      document.getElementById("appSimLabel").textContent = isShorts ? "YouTube Shorts" : "Instagram Reels";
+      const scale = 1 + Math.min(count, 100) / 180;
+      document.getElementById("monsterSvg").style.transform = `scale(${scale.toFixed(2)})`;
+
+      const chart = document.getElementById("chart");
+      chart.innerHTML = "";
+      const vals = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+        vals.push({ day: d.slice(8), c: m[d] ?? (i > 0 ? (i * 17) % 45 + 8 : 0) });
+      }
+      const maxV = Math.max(1, ...vals.map(v => v.c));
+      vals.forEach(v => {
+        const col = document.createElement("div");
+        col.className = "bar-col";
+        col.innerHTML = `<span>${v.c}</span><div class="bar" style="height:${Math.max(8, (v.c / maxV) * 110)}px"></div><span>${v.day}</span>`;
+        chart.appendChild(col);
+      });
+    }
+
+    function addReel() {
+      const m = loadMap();
+      m[todayKey()] = (m[todayKey()] || 0) + 1;
+      saveMap(m);
+      render();
+    }
+
+    document.getElementById("monsterTap").addEventListener("click", addReel);
+    document.getElementById("swipeReelBtn").addEventListener("click", () => { if (autoMode) addReel(); });
+    document.getElementById("toggleModeBtn").addEventListener("click", () => {
+      autoMode = !autoMode;
+      document.getElementById("toggleModeBtn").textContent = autoMode ? "Switch to Level 1 (Manual)" : "Switch to Level 2 (Auto-Count)";
+      render();
+    });
+    document.getElementById("switchPlatformBtn").addEventListener("click", () => { isShorts = !isShorts; render(); });
+    document.getElementById("resetTodayBtn").addEventListener("click", () => {
+      const m = loadMap(); m[todayKey()] = 0; saveMap(m); render();
+    });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Save This Job</title>
+  <style>
+    body { width: 320px; margin: 0; padding: 12px; font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    h1 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; margin-bottom: 8px; color: #475569; }
+    input, select { border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px 9px; font: inherit; color: #0f172a; background: #fff; }
+    .btn { width: 100%; border: none; padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+    .btn-primary { background: #1d4ed8; color: #fff; }
+    .btn-sec { background: #e2e8f0; color: #0f172a; }
+  </style>
+</head>
+<body>
+  <h1><span>Save This Job</span><button id="openBoardBtn" style="font-size:12px;cursor:pointer;">Open Board ↗</button></h1>
+  <label>Role Title <input id="roleInp" type="text" placeholder="e.g. Data Analyst Intern" /></label>
+  <label>Company <input id="companyInp" type="text" placeholder="e.g. Nova Labs" /></label>
+  <label>Job Link <input id="linkInp" type="text" /></label>
+  <label>Deadline <input id="deadlineInp" type="date" /></label>
+  <label>Stage
+    <select id="stageInp">
+      <option value="Saved">Saved</option>
+      <option value="Applied">Applied</option>
+      <option value="Interview">Interview</option>
+      <option value="Result">Result</option>
+    </select>
+  </label>
+  <button id="saveBtn" class="btn btn-primary">Add to Board</button>
+  <button id="boardBtn" class="btn btn-sec">View All Applications</button>
+  <script src="popup.js"></script>
+</body>
+</html>

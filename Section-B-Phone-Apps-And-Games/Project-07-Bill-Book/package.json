@@ -1,0 +1,9 @@
+{
+  "name": "bill-book",
+  "version": "1.0.0",
+  "description": "Offline-first shop billing PWA with UPI QR generation, receipt PNG sharing on WhatsApp, and daily sales history.",
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs"
+  }
+}

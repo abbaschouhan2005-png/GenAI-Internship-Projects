@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Job Clipper · Application Board</title>
+  <link rel="stylesheet" href="board.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Job Clipper Board</h1>
+      <span class="sub">Saved locally in Chrome · Drag cards across columns</span>
+    </div>
+    <div class="actions">
+      <input type="search" id="searchInput" placeholder="Search role, company, notes..." />
+      <button id="addManualBtn" class="btn">+ Add Job</button>
+      <button id="testAlarmBtn" class="btn">Check Reminders</button>
+      <button id="exportCsvBtn" class="btn btn-primary">Export CSV</button>
+    </div>
+  </header>
+
+  <main id="boardGrid" class="board-grid"></main>
+
+  <script src="clipper-core.js"></script>
+  <script src="board.js"></script>
+</body>
+</html>

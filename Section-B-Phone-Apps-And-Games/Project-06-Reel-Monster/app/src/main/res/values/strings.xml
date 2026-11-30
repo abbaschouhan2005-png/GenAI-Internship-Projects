@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Reel Monster</string>
+    <string name="accessibility_label">Reel Monster Auto-Counter</string>
+    <string name="accessibility_description">Detects vertical short-video scrolls in Instagram Reels and YouTube Shorts offline so your Reel Monster counts them automatically.</string>
+</resources>

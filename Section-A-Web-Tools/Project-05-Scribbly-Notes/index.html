@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scribbly Notes · Offline Handwritten Notebook Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="badge">SCRIBBLY NOTES</span>
+      <span class="sub">100% Offline · Bundled Local Handwriting Fonts</span>
+    </div>
+    <div class="actions">
+      <button class="btn" id="loadSampleBtn">Load 3-Page Sample</button>
+      <button class="btn" id="exportPngsBtn">Save Images (PNG / ZIP)</button>
+      <button class="btn btn-primary" id="exportPdfBtn">Save PDF</button>
+      <button class="btn" id="printBtn">Print</button>
+    </div>
+  </header>
+
+  <section class="controls no-print">
+    <label>Handwriting
+      <select id="fontSelect">
+        <option value="Caveat">Caveat (Natural Cursive)</option>
+        <option value="Patrick Hand">Patrick Hand (Neat Print)</option>
+        <option value="Indie Flower">Indie Flower (Relaxed Marker)</option>
+      </select>
+    </label>
+    <label>Ink Colour
+      <select id="inkSelect">
+        <option value="#1d4ed8">Blue Ballpoint</option>
+        <option value="#18181b">Black Gel Pen</option>
+        <option value="#0f766e">Teal Fountain</option>
+        <option value="#b91c1c">Red Margin</option>
+      </select>
+    </label>
+    <label>Paper Style
+      <select id="paperSelect">
+        <option value="lined">Ruled Notebook (with margin)</option>
+        <option value="grid">Grid / Graph Paper</option>
+        <option value="cream">Cream Dot-Grid</option>
+      </select>
+    </label>
+    <label>Natural Variation
+      <input type="range" id="jitterRange" min="0" max="2" step="0.1" value="1" />
+    </label>
+    <label>Font Size
+      <input type="range" id="sizeRange" min="22" max="34" step="1" value="27" />
+    </label>
+    <span id="pageCountBadge" class="page-badge">1 page</span>
+  </section>
+
+  <main class="workspace">
+    <section class="editor-box no-print">
+      <label class="editor-label" for="notesInput">
+        <strong>You type</strong> <span class="muted">(For personal study notes only)</span>
+      </label>
+      <textarea id="notesInput" spellcheck="false" placeholder="Type or paste your notes here..."></textarea>
+    </section>
+
+    <section class="pages-preview" id="pagesPreview"></section>
+  </main>
+
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="../../shared/internship-db.js"></script>
+  <script src="js/scribbly-core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

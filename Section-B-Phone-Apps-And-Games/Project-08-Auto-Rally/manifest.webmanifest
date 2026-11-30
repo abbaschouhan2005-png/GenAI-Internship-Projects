@@ -1,0 +1,11 @@
+{
+  "name": "Auto Rally · Rickshaw Racing",
+  "short_name": "Auto Rally",
+  "description": "Cute offline 3-lap auto-rickshaw racing game for phones and browsers.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#14532d",
+  "theme_color": "#ea580c",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

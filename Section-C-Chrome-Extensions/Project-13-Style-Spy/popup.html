@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Style Spy</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Style Spy</h1>
+      <div id="siteHost" class="sub">Inspecting current page...</div>
+    </div>
+    <button id="copyCssBtn" class="btn-primary">Copy as CSS</button>
+  </header>
+
+  <section class="card">
+    <div class="sec-title">Colours (ranked by visual area · click to copy)</div>
+    <div id="colorsGrid" class="colors-grid"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-title">Typography (click to copy)</div>
+    <div id="fontsList" class="fonts-list"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-title">Save Kit Under a Name</div>
+    <div class="save-row">
+      <input type="text" id="kitNameInp" placeholder="e.g. Stripe Clean" />
+      <button id="saveKitBtn" class="btn">Save Kit</button>
+    </div>
+    <div id="savedKitsList" class="kits-list"></div>
+  </section>
+
+  <div id="toast" class="toast" hidden>Copied!</div>
+  <script src="stylespy-core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

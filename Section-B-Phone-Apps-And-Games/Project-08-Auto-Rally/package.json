@@ -1,0 +1,9 @@
+{
+  "name": "auto-rally",
+  "version": "1.0.0",
+  "description": "Offline auto-rickshaw 3-lap racing game PWA with touch & keyboard controls, coins, obstacles, power-ups, sound, and saved best time.",
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs"
+  }
+}

@@ -1,0 +1,68 @@
+/* Hiding rules driven by root attributes so SPA navigation stays clean without reload */
+html[data-yfb-hide-shorts="true"] ytd-rich-shelf-renderer[is-shorts],
+html[data-yfb-hide-shorts="true"] ytd-reel-shelf-renderer,
+html[data-yfb-hide-shorts="true"] a[title="Shorts"],
+html[data-yfb-hide-shorts="true"] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html[data-yfb-hide-shorts="true"] yt-tab-shape[tab-title="Shorts"] {
+  display: none !important;
+}
+
+html[data-yfb-hide-recs="true"] #related,
+html[data-yfb-hide-recs="true"] ytd-watch-next-secondary-results-renderer,
+html[data-yfb-hide-recs="true"] ytd-browse[page-subtype="home"] #contents,
+html[data-yfb-hide-recs="true"] .ytp-endscreen-content {
+  display: none !important;
+}
+
+html[data-yfb-hide-comments="true"] #comments,
+html[data-yfb-hide-comments="true"] ytd-comments {
+  display: none !important;
+}
+
+#yfb-gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #f8fafc;
+}
+
+#yfb-gate-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 28px;
+  width: min(460px, 92vw);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+#yfb-gate-card h2 { margin: 0 0 8px; font-size: 22px; }
+#yfb-gate-card p { margin: 0 0 14px; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+#yfb-gate-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #fff;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+#yfb-gate-btn {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+#yfb-gate-btn:hover { background: #1d4ed8; }

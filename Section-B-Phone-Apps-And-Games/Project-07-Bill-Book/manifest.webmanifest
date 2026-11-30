@@ -1,0 +1,17 @@
+{
+  "name": "Bill Book · Offline Shop Billing",
+  "short_name": "Bill Book",
+  "description": "Offline shop billing with exact UPI QR code and WhatsApp image sharing.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#be185d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

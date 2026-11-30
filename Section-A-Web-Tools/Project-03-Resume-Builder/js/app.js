@@ -46,6 +46,16 @@
 
   function persist() {
     localStorage.setItem(STORAGE_KEY, serializeResume(resume));
+    if (window.InternshipDB) {
+      clearTimeout(persist._t);
+      persist._t = setTimeout(() => {
+        window.InternshipDB.save("project-03", "resumes", "active-resume", {
+          fullName: resume.profile.fullName,
+          template: resume.template,
+          resume,
+        });
+      }, 600);
+    }
   }
 
   function esc(str) {

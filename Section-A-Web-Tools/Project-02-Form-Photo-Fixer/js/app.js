@@ -6,7 +6,7 @@
     let custom = [];
     try {
       custom = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    } catch (_) {}
+    } catch (_) { }
     return [...BUILTIN_PRESETS, ...custom];
   }
 
@@ -425,7 +425,17 @@
   els.downloadCurrentBtn.addEventListener("click", () => {
     const a = state.assets[state.mode];
     if (!a.outputBlob) return;
-    downloadBlob(a.outputBlob, `${currentPreset().id}-${state.mode}.jpg`);
+    const fname = `${currentPreset().id}-${state.mode}.jpg`;
+    downloadBlob(a.outputBlob, fname);
+    if (window.InternshipDB) {
+      window.InternshipDB.save("project-02", "exports", `${Date.now()}`, {
+        preset: currentPreset().name,
+        mode: state.mode,
+        sizeKb: a.sizeKb,
+        dims: a.dims,
+        fileName: fname,
+      });
+    }
   });
 
   els.downloadBothBtn.addEventListener("click", () => {

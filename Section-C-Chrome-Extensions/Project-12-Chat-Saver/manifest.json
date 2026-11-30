@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Chat Saver",
+  "version": "1.0.0",
+  "description": "Save ChatGPT, Claude, or Gemini conversations as clean Markdown or PDF in one click \u2014 keeping headings, lists, tables, and code blocks.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Save this chat"
+  },
+  "icons": {
+    "128": "icon128.png"
+  }
+}

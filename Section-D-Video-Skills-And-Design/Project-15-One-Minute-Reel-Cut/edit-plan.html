@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One-Minute Reel Cut · Edit Plan Studio</title>
+  <style>
+    :root { --bg:#f5f3ff; --card:#fff; --border:#ddd6fe; --text:#1e1b4b; --accent:#6d28d9; --red:#dc2626; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); padding:18px; }
+    .wrap { max-width:980px; margin:0 auto; display:grid; grid-template-columns:280px 1fr; gap:18px; }
+    .phone { background:#0f172a; border-radius:26px; padding:16px; color:#fff; aspect-ratio:9/16; display:flex; flex-direction:column; justify-content:space-between; border:4px solid #1e293b; }
+    .face { width:72px; height:72px; border-radius:50%; background:#d9a074; margin:34px auto 8px; }
+    .shoulders { width:140px; height:75px; border-radius:70px 70px 0 0; background:#dc2626; margin:0 auto; }
+    .caption-box { text-align:center; font-weight:800; font-size:18px; line-height:1.3; padding:10px; min-height:76px; }
+    .caption-box span.hi { color:#facc15; text-decoration:underline; }
+    .phone-foot { display:flex; justify-content:space-between; font-size:12px; color:#cbd5e1; }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+    .timeline { display:flex; height:26px; border-radius:8px; overflow:hidden; border:1px solid #cbd5e1; }
+    .seg-keep { background:var(--red); }
+    .seg-cut { background:repeating-linear-gradient(45deg,#e2e8f0,#e2e8f0 6px,#cbd5e1 6px,#cbd5e1 12px); }
+    .cut-item { display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border:1px solid #e2e8f0; border-radius:9px; font-size:13.5px; }
+    .cut-item.kept { border-left:4px solid var(--red); background:#fef2f2; }
+    .cut-item.playing { outline:2px solid #facc15; }
+    .cut-item.cut { opacity:.72; }
+    .btn { border:1px solid #cbd5e1; background:#fff; padding:8px 13px; border-radius:8px; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--red); border-color:var(--red); color:#fff; }
+    .btn-play { background:var(--accent); border-color:var(--accent); color:#fff; }
+    @media (max-width:760px){ .wrap{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="phone">
+      <div style="text-align:center;font-size:12px;color:#94a3b8;">9:16 Vertical Preview</div>
+      <div>
+        <div class="face"></div>
+        <div class="shoulders"></div>
+      </div>
+      <div class="caption-box" id="capPreview"><span class="hi">Agents</span> do the work</div>
+      <div class="phone-foot"><span>9:16</span><span id="reelDur">0:49 / 1:00</span></div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;">Edit Plan (Red stays · Hatched gets cut)</h2>
+        <span id="durBadge" style="font-weight:700;color:#15803d;">Ready <= 60s</span>
+      </div>
+      <div id="timeline" class="timeline"></div>
+      <div id="segmentsList" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;">
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-play" id="playPreviewBtn">▶ Play Reel Preview</button>
+          <button class="btn" id="resetBtn">Reset Auto-Plan</button>
+        </div>
+        <button class="btn btn-primary" id="copyCmdBtn">Copy FFmpeg Command</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/internship-db.js"></script>
+  <script>
+    const INITIAL_SEGMENTS = [
+      { start: 0.0, end: 4.2, text: "Today I want to show you our offline AI workflow.", keep: true, reason: "" },
+      { start: 4.2, end: 12.2, text: "", keep: false, reason: "8.0s silence" },
+      { start: 12.2, end: 18.5, text: "First, we built a local PDF studio that never uploads your marksheets.", keep: true, reason: "" },
+      { start: 18.7, end: 23.0, text: "Repeated sentence retake", keep: false, reason: "repeated sentence" },
+      { start: 25.4, end: 26.2, text: '"umm, so basically"', keep: false, reason: "filler words" },
+      { start: 28.0, end: 39.5, text: "Second, our browser extensions remove distractions and export clean markdown notes.", keep: true, reason: "" },
+      { start: 43.1, end: 57.0, text: "Every single tool runs on your own laptop with zero logins and zero servers.", keep: true, reason: "" },
+      { start: 59.5, end: 74.2, text: "You direct the edit plan like a film editor while the agent handles the heavy cuts.", keep: true, reason: "" },
+    ];
+    let segments = INITIAL_SEGMENTS.map(s => ({ ...s }));
+    let playTimer = null;
+    let activeSegIdx = -1;
+
+    function render() {
+      const total = segments.reduce((a, s) => a + (s.end - s.start), 0);
+      const kept = segments.filter(s => s.keep).reduce((a, s) => a + (s.end - s.start), 0) + 1.8;
+      document.getElementById("reelDur").textContent = `0:${String(Math.round(kept)).padStart(2, "0")} / 1:00`;
+      const badge = document.getElementById("durBadge");
+      badge.textContent = `Estimated Reel: ${kept.toFixed(1)}s ${kept <= 60 ? "(OK <= 60s)" : "(Over 60s!)"}`;
+      badge.style.color = kept <= 60 ? "#15803d" : "#dc2626";
+
+      const tl = document.getElementById("timeline");
+      tl.innerHTML = "";
+      segments.forEach(s => {
+        const d = document.createElement("div");
+        d.className = s.keep ? "seg-keep" : "seg-cut";
+        d.style.width = `${((s.end - s.start) / total) * 100}%`;
+        tl.appendChild(d);
+      });
+
+      const list = document.getElementById("segmentsList");
+      list.innerHTML = "";
+      segments.forEach((s, idx) => {
+        const row = document.createElement("div");
+        row.className = `cut-item ${s.keep ? "kept" : "cut"} ${idx === activeSegIdx ? "playing" : ""}`;
+        row.innerHTML = `<div><strong>${s.start.toFixed(1)}s–${s.end.toFixed(1)}s</strong> · ${s.reason || s.text}</div>`;
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = s.keep ? "Cut" : "Keep";
+        btn.addEventListener("click", () => { s.keep = !s.keep; savePlan(); render(); });
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+    }
+
+    function savePlan() {
+      if (window.InternshipDB) {
+        window.InternshipDB.save("project-15", "edit_plans", "latest-reel-plan", {
+          keptCount: segments.filter(s => s.keep).length,
+          segments,
+        });
+      }
+    }
+
+    document.getElementById("playPreviewBtn").addEventListener("click", () => {
+      clearInterval(playTimer);
+      const keptIdxs = segments.map((s, i) => (s.keep ? i : -1)).filter(i => i >= 0);
+      if (!keptIdxs.length) return;
+      let step = 0;
+      let wordStep = 0;
+      playTimer = setInterval(() => {
+        const segIdx = keptIdxs[step];
+        activeSegIdx = segIdx;
+        const words = segments[segIdx].text.split(" ");
+        document.getElementById("capPreview").innerHTML = words
+          .map((w, wi) => (wi === wordStep ? `<span class="hi">${w}</span>` : w))
+          .join(" ");
+        render();
+        wordStep++;
+        if (wordStep >= words.length) {
+          wordStep = 0;
+          step++;
+          if (step >= keptIdxs.length) {
+            clearInterval(playTimer);
+            activeSegIdx = -1;
+            render();
+          }
+        }
+      }, 240);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      segments = INITIAL_SEGMENTS.map(s => ({ ...s }));
+      savePlan();
+      render();
+    });
+    document.getElementById("copyCmdBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText("python reel_cut.py --transcript sample-transcript.json --video my-raw-video.mp4 --render");
+      document.getElementById("copyCmdBtn").textContent = "Command Copied ✓";
+    });
+    render();
+  </script>
+</body>
+</html>

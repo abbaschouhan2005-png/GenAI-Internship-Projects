@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tab Goblin</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <h1 id="tabStats">0 tabs open</h1>
+      <div id="goblinStatus" class="sub">0 asleep · goblin is napping</div>
+    </div>
+    <div id="goblinAvatar" class="goblin-avatar" title="Tab Goblin Mood"></div>
+  </header>
+
+  <div class="tabs-list" id="tabsList"></div>
+
+  <footer class="actions">
+    <button id="saveSessionBtn" class="btn">Save session</button>
+    <button id="restoreSessionBtn" class="btn">Restore last</button>
+    <button id="feedGoblinBtn" class="btn btn-primary">Feed the goblin</button>
+  </footer>
+
+  <div id="sessionsWrap" class="sessions-wrap" hidden>
+    <div class="sub">Saved Sessions</div>
+    <div id="sessionsList"></div>
+  </div>
+
+  <script src="goblin-core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

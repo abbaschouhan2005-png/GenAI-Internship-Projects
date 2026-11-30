@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Circle to Fix",
+  "version": "1.0.0",
+  "description": "Circle, box, or point to any UI bug on a webpage, capture a screenshot + DOM selector, and copy a ready-to-paste AI prompt offline.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Circle to Fix"
+  },
+  "commands": {
+    "start-circle-to-fix": {
+      "suggested_key": {
+        "default": "Alt+Shift+X",
+        "mac": "Command+Shift+X"
+      },
+      "description": "Start Circle to Fix drawing mode on current tab"
+    }
+  },
+  "icons": {
+    "128": "icon128.png"
+  }
+}
