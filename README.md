@@ -5,10 +5,10 @@
 **Bharat Space Education Research Centre · GenAI Internship**  
 *Instructor: Karan Bagul*
 
-[![Projects](https://img.shields.io/badge/Projects-17%20Total-blueviolet?style=for-the-badge)](#project-directory)
-[![Sections](https://img.shields.io/badge/Sections-4%20Tracks-0ea5e9?style=for-the-badge)](#project-directory)
+[![Projects](https://img.shields.io/badge/Projects-20%20Total%20(W1%2BW2)-blueviolet?style=for-the-badge)](#project-directory)
+[![Sections](https://img.shields.io/badge/Weeks-Week%201%20%2B%20Week%202-0ea5e9?style=for-the-badge)](#project-directory)
 [![Offline First](https://img.shields.io/badge/Privacy-100%25%20Offline%20First-10b981?style=for-the-badge)](#guiding-principles)
-[![Status](https://img.shields.io/badge/Status-17%2F17%20Built-10b981?style=for-the-badge)](#progress-tracker)
+[![Status](https://img.shields.io/badge/Status-20%2F20%20Built-10b981?style=for-the-badge)](#progress-tracker)
 
 *A complete collection of offline-first web tools, Android apps & games, Chrome extensions, video pipelines, agent skills, and UI redesigns built with AI-assisted engineering.*
 
@@ -23,6 +23,17 @@ This repository houses all **17 projects** from **Week 2** of the Bharat Space E
 ---
 
 ## 🗂️ Project Directory
+
+### 🟦 Week 1 · Thinking in HTML (`Week-1-Projects/`)
+*3 standalone interactive HTML/Canvas/JS apps built during Week 1.*
+
+| # | Project | Track | Status | File |
+| :-: | :--- | :---: | :---: | :--- |
+| **W1.1** | **DSA Revision Dashboard** — Topic checklist, countdown, flashcards & quiz | `Week 1` | ✅ Built | [dsa_dashboard.html](./Week-1-Projects/dsa_dashboard.html) |
+| **W1.2** | **2D Physics Pulley Simulator** — Canvas inclined plane, friction & force vectors | `Week 1` | ✅ Built | [physics_pulley_sim.html](./Week-1-Projects/physics_pulley_sim.html) |
+| **W1.3** | **Smart Money Explorer** — Duplicate payment alert, savings goal & category bars | `Week 1` | ✅ Built | [money_explorer.html](./Week-1-Projects/money_explorer.html) |
+
+---
 
 ### 🟧 Section A · Web Tools (`Section-A-Web-Tools/`)
 *Useful software that runs directly in the browser—your files never leave your laptop.*
@@ -84,7 +95,8 @@ This repository houses all **17 projects** from **Week 2** of the Bharat Space E
 
 ## 📊 Progress Tracker
 
-- **Total Projects**: `17 / 17` completed
+- **Total Projects**: `20 / 20` completed (`3` Week 1 + `17` Week 2)
+- **Week 1 (Thinking in HTML)**: `3 / 3`
 - **Section A (Web Tools)**: `5 / 5`
 - **Section B (Phone Apps & Games)**: `3 / 3`
 - **Section C (Chrome Extensions)**: `6 / 6`

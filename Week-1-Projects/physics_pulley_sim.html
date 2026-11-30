@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive 2D Physics Model: Inclined Plane & Pulley</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #1e293b;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 20px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header { background: var(--panel); padding: 18px 22px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 1.4rem; color: var(--accent); }
+  .layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
+  canvas { width: 100%; height: 400px; background: #0f172a; border-radius: 10px; border: 1px solid var(--border); display: block; }
+  .control-group { margin-bottom: 14px; }
+  .control-group label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .btn { background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+  .btn-primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .btn:hover { opacity: 0.9; }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+  .stat-box { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); }
+  .stat-val { font-size: 1.15rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Interactive 2D Model: Inclined Plane & Pulley Dynamics</h1>
+      <p style="color:var(--muted); font-size:0.9rem;">Adjust inclination angle, masses, friction, and force vectors in real time</p>
+    </div>
+    <div class="btn-row" style="margin:0;">
+      <button class="btn btn-primary" id="playBtn" onclick="togglePlay()">&#9654; Play Simulation</button>
+      <button class="btn" onclick="resetSim()">&#8634; Reset Position</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="card">
+      <canvas id="simCanvas" width="640" height="400"></canvas>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:10px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.9rem;">
+          <input type="checkbox" id="showVectors" checked onchange="drawScene()"> Show Free-Body Force Vectors (mg, N, T, f)
+        </label>
+        <span id="motionState" style="font-size:0.9rem; font-weight:600; color:var(--green);">System Ready</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:1.15rem; color:var(--accent); margin-bottom:14px;">Interactive Physics Parameters</h2>
+
+      <!-- Control 1: Angle Slider -->
+      <div class="control-group">
+        <label><span>Inclination Angle (&theta;):</span> <strong id="angleVal">30&deg;</strong></label>
+        <input type="range" id="angleSlider" min="15" max="60" value="30" oninput="updateParams()">
+      </div>
+
+      <!-- Control 2: Mass 1 Slider -->
+      <div class="control-group">
+        <label><span>Incline Block Mass (m<sub>1</sub>):</span> <strong id="m1Val">5.0 kg</strong></label>
+        <input type="range" id="m1Slider" min="1" max="15" step="0.5" value="5" oninput="updateParams()">
+      </div>
+
+      <!-- Control 3: Mass 2 Slider -->
+      <div class="control-group">
+        <label><span>Hanging Block Mass (m<sub>2</sub>):</span> <strong id="m2Val">4.0 kg</strong></label>
+        <input type="range" id="m2Slider" min="1" max="15" step="0.5" value="4" oninput="updateParams()">
+      </div>
+
+      <!-- Control 4: Friction Coefficient Slider -->
+      <div class="control-group">
+        <label><span>Kinetic/Static Friction (&mu;):</span> <strong id="muVal">0.15</strong></label>
+        <input type="range" id="muSlider" min="0" max="0.6" step="0.05" value="0.15" oninput="updateParams()">
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Acceleration (a)</div>
+          <div class="stat-val" id="accReadout">0.00 m/s&sup2;</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">String Tension (T)</div>
+          <div class="stat-val" id="tensionReadout">0.0 N</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Normal Force (N<sub>1</sub>)</div>
+          <div class="stat-val" id="normalReadout">0.0 N</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Friction Force (f)</div>
+          <div class="stat-val" id="frictionReadout">0.0 N</div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn" onclick="applyPreset(30, 6, 6, 0)">Equilibrium Test</button>
+        <button class="btn" onclick="applyPreset(45, 4, 9, 0.1)">Steep Pull Up</button>
+        <button class="btn" onclick="applyPreset(35, 12, 3, 0.15)">Slide Down</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const g = 9.81;
+
+  let thetaDeg = 30;
+  let m1 = 5.0;
+  let m2 = 4.0;
+  let mu = 0.15;
+
+  let pos = 0; // displacement along incline (-70 to +70 px)
+  let vel = 0;
+  let acc = 0;
+  let tension = 0;
+  let normalF = 0;
+  let frictionF = 0;
+  let isPlaying = false;
+  let lastTime = null;
+
+  function computePhysics() {
+    const rad = thetaDeg * Math.PI / 180;
+    normalF = m1 * g * Math.cos(rad);
+    const maxFriction = mu * normalF;
+    const pullM2 = m2 * g;
+    const pullM1 = m1 * g * Math.sin(rad);
+    const netDrive = pullM2 - pullM1;
+
+    if (Math.abs(netDrive) <= maxFriction && Math.abs(vel) < 0.01) {
+      acc = 0;
+      frictionF = Math.abs(netDrive);
+      tension = pullM2;
+    } else {
+      const dir = netDrive >= 0 ? 1 : -1;
+      frictionF = maxFriction;
+      acc = (netDrive - dir * frictionF) / (m1 + m2);
+      tension = m2 * (g - acc);
+    }
+
+    document.getElementById('accReadout').innerHTML = `${acc.toFixed(2)} m/s&sup2;`;
+    document.getElementById('tensionReadout').textContent = `${tension.toFixed(1)} N`;
+    document.getElementById('normalReadout').textContent = `${normalF.toFixed(1)} N`;
+    document.getElementById('frictionReadout').textContent = `${frictionF.toFixed(1)} N`;
+
+    const stateEl = document.getElementById('motionState');
+    if (Math.abs(acc) < 0.01) {
+      stateEl.textContent = "Static Equilibrium (a = 0)";
+      stateEl.style.color = "var(--amber)";
+    } else if (acc > 0) {
+      stateEl.textContent = "m1 Accelerating Up the Incline";
+      stateEl.style.color = "var(--green)";
+    } else {
+      stateEl.textContent = "m1 Sliding Down the Incline";
+      stateEl.style.color = "var(--red)";
+    }
+  }
+
+  function updateParams() {
+    thetaDeg = parseFloat(document.getElementById('angleSlider').value);
+    m1 = parseFloat(document.getElementById('m1Slider').value);
+    m2 = parseFloat(document.getElementById('m2Slider').value);
+    mu = parseFloat(document.getElementById('muSlider').value);
+
+    document.getElementById('angleVal').innerHTML = `${thetaDeg}&deg;`;
+    document.getElementById('m1Val').textContent = `${m1.toFixed(1)} kg`;
+    document.getElementById('m2Val').textContent = `${m2.toFixed(1)} kg`;
+    document.getElementById('muVal').textContent = mu.toFixed(2);
+
+    computePhysics();
+    drawScene();
+  }
+
+  function applyPreset(a, mass1, mass2, f) {
+    document.getElementById('angleSlider').value = a;
+    document.getElementById('m1Slider').value = mass1;
+    document.getElementById('m2Slider').value = mass2;
+    document.getElementById('muSlider').value = f;
+    resetSim();
+    updateParams();
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, label) {
+    const headlen = 8;
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      ctx.font = "bold 12px Segoe UI";
+      ctx.fillText(label, x2 + 6, y2 + 4);
+    }
+  }
+
+  function drawScene() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const rad = thetaDeg * Math.PI / 180;
+
+    // Base coordinates of incline
+    const baseX = 90;
+    const baseY = 340;
+    const inclineLen = 280;
+    const topX = baseX + inclineLen * Math.cos(rad);
+    const topY = baseY - inclineLen * Math.sin(rad);
+
+    // Draw ground & triangle wedge
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    ctx.lineTo(topX, baseY);
+    ctx.lineTo(topX, topY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Angle arc
+    ctx.strokeStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(baseX, baseY, 45, -rad, 0);
+    ctx.stroke();
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "13px Segoe UI";
+    ctx.fillText(thetaDeg + "°", baseX + 52, baseY - 10);
+
+    // Pulley at top vertex
+    const pulleyR = 16;
+    const pulleyX = topX + 12 * Math.cos(rad);
+    const pulleyY = topY - 12 * Math.sin(rad);
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.lineTo(pulleyX, pulleyY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#334155";
+    ctx.beginPath();
+    ctx.arc(pulleyX, pulleyY, pulleyR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Block 1 on incline
+    const distFromBase = 140 + pos;
+    const b1CenterX = baseX + distFromBase * Math.cos(rad) - 22 * Math.sin(rad);
+    const b1CenterY = baseY - distFromBase * Math.sin(rad) - 22 * Math.cos(rad);
+
+    // Rope from Block 1 to Pulley
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(b1CenterX, b1CenterY);
+    ctx.lineTo(pulleyX - pulleyR * Math.sin(rad), pulleyY - pulleyR * Math.cos(rad));
+    ctx.stroke();
+
+    // Draw Block 1 rotated
+    ctx.save();
+    ctx.translate(b1CenterX, b1CenterY);
+    ctx.rotate(-rad);
+    ctx.fillStyle = "#0284c7";
+    ctx.strokeStyle = "#e0f2fe";
+    ctx.lineWidth = 2;
+    ctx.fillRect(-24, -22, 48, 44);
+    ctx.strokeRect(-24, -22, 48, 44);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 13px Segoe UI";
+    ctx.fillText("m1", -10, 5);
+    ctx.restore();
+
+    // Hanging Block 2
+    const b2X = pulleyX + pulleyR;
+    const b2Y = pulleyY + 115 + pos;
+    ctx.strokeStyle = "#facc15";
+    ctx.beginPath();
+    ctx.moveTo(b2X, pulleyY);
+    ctx.lineTo(b2X, b2Y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#16a34a";
+    ctx.strokeStyle = "#dcfce7";
+    ctx.fillRect(b2X - 22, b2Y, 44, 44);
+    ctx.strokeRect(b2X - 22, b2Y, 44, 44);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 13px Segoe UI";
+    ctx.fillText("m2", b2X - 10, b2Y + 26);
+
+    // Force Vectors
+    if (document.getElementById('showVectors').checked) {
+      // Gravity m1g
+      drawArrow(b1CenterX, b1CenterY, b1CenterX, b1CenterY + 55, "#ef4444", "m1g");
+      // Normal N
+      drawArrow(b1CenterX, b1CenterY, b1CenterX - 45 * Math.sin(rad), b1CenterY - 45 * Math.cos(rad), "#38bdf8", "N");
+      // Tension T on m1
+      drawArrow(b1CenterX, b1CenterY, b1CenterX + 48 * Math.cos(rad), b1CenterY - 48 * Math.sin(rad), "#22c55e", "T");
+      // Gravity & Tension on m2
+      drawArrow(b2X, b2Y + 22, b2X, b2Y + 72, "#ef4444", "m2g");
+      drawArrow(b2X, b2Y + 22, b2X, b2Y - 28, "#22c55e", "T");
+    }
+  }
+
+  function step(timestamp) {
+    if (!isPlaying) return;
+    if (!lastTime) lastTime = timestamp;
+    const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+
+    vel += acc * dt * 18;
+    pos += vel * dt;
+
+    if (pos > 65) { pos = 65; vel = 0; togglePlay(); }
+    if (pos < -65) { pos = -65; vel = 0; togglePlay(); }
+
+    drawScene();
+    if (isPlaying) requestAnimationFrame(step);
+  }
+
+  function togglePlay() {
+    isPlaying = !isPlaying;
+    const btn = document.getElementById('playBtn');
+    if (isPlaying) {
+      btn.innerHTML = "&#10074;&#10074; Pause Simulation";
+      lastTime = null;
+      requestAnimationFrame(step);
+    } else {
+      btn.innerHTML = "&#9654; Play Simulation";
+    }
+  }
+
+  function resetSim() {
+    isPlaying = false;
+    document.getElementById('playBtn').innerHTML = "&#9654; Play Simulation";
+    pos = 0;
+    vel = 0;
+    computePhysics();
+    drawScene();
+  }
+
+  updateParams();
+</script>
+<script src="../shared/internship-db.js"></script>
+<script>
+  document.addEventListener('click', (e) => {
+    if (window.InternshipDB && e.target.id === 'playBtn') {
+      window.InternshipDB.save('week1-physics', 'simulations', 'latest', {
+        angle: document.getElementById('angleSlider')?.value,
+        m1: document.getElementById('m1Slider')?.value,
+        m2: document.getElementById('m2Slider')?.value,
+      });
+    }
+  });
+</script>
+</body>
+</html>

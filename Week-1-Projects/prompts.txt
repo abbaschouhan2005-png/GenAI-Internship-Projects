@@ -1,0 +1,80 @@
+====================================================================
+BSERC GenAI Internship - Week 1: Project 2 (Thinking in HTML)
+Student Name: Abbas Chouhan
+Project Files Included:
+1. dsa_dashboard.html (Option 1: Revision or Teaching Dashboard)
+2. physics_pulley_sim.html (Option 3: Interactive 2D/3D Model)
+3. money_explorer.html (Option 2: Money Explorer)
+====================================================================
+
+--------------------------------------------------------------------
+PAGE 1: DSA REVISION DASHBOARD (dsa_dashboard.html)
+--------------------------------------------------------------------
+
+[Prompt 1.1 - Initial Build (4-Part Prompt: Who, What, Do, Rules)]
+Who: I am a B.Tech CSE student revising Data Structures and Algorithms for my semester exams.
+What: Build an interactive DSA Exam Revision Dashboard showing syllabus topics (Arrays, Linked Lists, Stacks, BST, AVL Trees, Graph BFS/DFS, Dijkstra, MST), live completion progress, time-complexity flashcards, and a scored self-test quiz.
+Do: Include at least 5 interactive controls:
+1. Checkboxes for each topic that dynamically update a percentage progress bar.
+2. Difficulty filter buttons (All, Easy, Medium, Hard) to filter the topic list.
+3. An interactive exam countdown date picker and a daily study hours slider that estimates days needed to complete remaining topics.
+4. Interactive flip-cards for DSA time complexities with Previous/Next buttons.
+5. A 3-question scored multiple-choice quiz with instant green/red feedback and a Reset All button.
+Rules: Output one complete HTML file in a single code block with embedded CSS and JS, responsive on mobile and laptop, using realistic DSA sample data. Check that every button works.
+
+[Prompt 1.2 - Fix Round 1 (UI & Progress Bar Calculation)]
+The difficulty filter buttons work, but when I filter by "Hard" and check a box, make sure the top progress bar still calculates the percentage out of all 8 total syllabus topics rather than just the filtered subset.
+
+[Prompt 1.3 - Fix Round 2 (Flashcard State Reset)]
+When I click "Next Card" or "Previous Card" while viewing the Answer side of a flashcard, it stays on the Answer side for the new card. Fix it so navigating to a new card automatically resets the flip state back to the Question side.
+
+[Prompt 1.4 - Fix Round 3 (Effort Level Comparison & Mobile Layout)]
+Tested across Low, Medium, and High reasoning effort levels: High effort produced cleaner responsive CSS Grid behavior. Make the two-column grid stack cleanly into a single column on phone screens and ensure the "Reset All" button resets the checkboxes, study slider, flashcards, and quiz score simultaneously.
+
+--------------------------------------------------------------------
+PAGE 2: INTERACTIVE 2D PHYSICS MODEL (physics_pulley_sim.html)
+--------------------------------------------------------------------
+
+[Prompt 2.1 - Initial Build (4-Part Prompt: Who, What, Do, Rules)]
+Who: Engineering and physics students studying mechanics and Newton's Laws of Motion.
+What: Build an interactive 2D Physics Inclined Plane and Pulley Simulation page with an HTML5 Canvas diagram and live physics calculations.
+Do: Include 5+ interactive controls:
+1. Inclination angle slider (15° to 60°) that reshapes the inclined plane live on canvas.
+2. Mass slider for Block m1 on the incline (1 kg to 15 kg).
+3. Mass slider for hanging Block m2 (1 kg to 15 kg).
+4. Friction coefficient (mu) slider (0.00 to 0.60).
+5. Play/Pause and Reset simulation buttons, a checkbox to toggle Free-Body Force Vectors (m1g, Normal N, Tension T, m2g), plus 3 quick preset scenario buttons.
+Rules: Output one complete HTML file in a single code block, working smoothly on laptop and phone. Calculate exact acceleration (a), rope tension (T), normal force (N), and static/kinetic friction (f) in real time.
+
+[Prompt 2.2 - Fix Round 1 (Static Friction Equilibrium Logic)]
+When the net gravitational pull difference between m2*g and m1*g*sin(theta) is smaller than the maximum static friction mu*N, the blocks should remain in static equilibrium (acceleration = 0 m/s^2). Update the physics formula to handle static equilibrium properly.
+
+[Prompt 2.3 - Fix Round 2 (Canvas Rotation Alignment)]
+Block m1 on the inclined plane needs to rotate cleanly along the incline angle theta so it sits flush on the ramp surface at any angle between 15 and 60 degrees, and the rope must connect accurately to the top pulley.
+
+[Prompt 2.4 - Fix Round 3 (Preset Buttons & Boundary Stops)]
+Add 3 one-click preset buttons ("Equilibrium Test", "Steep Pull Up", "Slide Down") and stop the animation automatically when the blocks reach the top or bottom ends of the ramp so they don't move off-screen.
+
+--------------------------------------------------------------------
+PAGE 3: SMART MONEY EXPLORER (money_explorer.html)
+--------------------------------------------------------------------
+
+[Prompt 3.1 - Initial Build (4-Part Prompt: Who, What, Do, Rules)]
+Who: Me, a college student planning next month's spending and savings budget.
+What: Build an interactive Money Explorer page showing spending by category, safe-to-spend balance, and flagging duplicate transactions.
+Do: Include 5+ interactive controls:
+1. An interactive "Possible duplicate payment: confirm?" banner that lets me remove a duplicate ₹850 transaction or keep both.
+2. A monthly savings target slider (₹500 to ₹7,000) that updates the safe-to-spend balance and daily allowance live.
+3. Category filter buttons (All, Food & Protein, Tech & Cloud, Books & Notes, Commute).
+4. A live search box and sort dropdown (Newest First, Amount High-to-Low, Amount Low-to-High).
+5. Dynamic category progress bars and a Reset All Data button.
+Rules: One complete HTML file in a single code block, responsive on phone and laptop, using realistic sample data only with zero private information.
+
+[Prompt 3.2 - Fix Round 1 (Duplicate Payment Recalculation)]
+When I click "Confirm & Remove Duplicate (-₹850)", make sure the total spent KPI, safe-to-spend KPI, and the "Tech & Cloud" category progress bar all recalculate immediately.
+
+[Prompt 3.3 - Fix Round 2 (Over-Budget Warning Alert)]
+If I slide the Monthly Savings Goal so high that the Safe-to-Spend balance becomes negative, highlight the balance in red and display a clear warning message below the slider showing by how much I am over target.
+
+[Prompt 3.4 - Fix Round 3 (Reset Button Restoration)]
+Ensure clicking "Reset All Data" restores the removed duplicate transaction, makes the duplicate confirmation banner visible again, resets the savings slider to ₹3,000, and clears any active search or category filters.

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Revision Dashboard - B.Tech CSE</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #38bdf8;
+    --accent2: #22c55e;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; }
+  h1 { font-size: 1.5rem; color: var(--accent); }
+  .countdown-box { display: flex; align-items: center; gap: 10px; background: #0f172a; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); }
+  .countdown-box input { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 5px 8px; border-radius: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 20px; }
+  .card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
+  .card h2 { font-size: 1.2rem; margin-bottom: 12px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+  .progress-bar-bg { width: 100%; height: 14px; background: #0f172a; border-radius: 99px; overflow: hidden; margin-bottom: 15px; border: 1px solid var(--border); }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0%; transition: width 0.3s ease; }
+  .filter-group { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+  .btn { background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+  .btn:hover, .btn.active { background: var(--accent); color: #0f172a; font-weight: 600; border-color: var(--accent); }
+  .btn-danger { border-color: #ef4444; color: #fca5a5; }
+  .btn-danger:hover { background: #ef4444; color: #fff; }
+  .topic-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #0f172a; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border); }
+  .topic-item label { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+  .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
+  .Easy { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+  .Medium { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+  .Hard { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  .flashcard { background: #0f172a; border: 2px solid var(--accent); border-radius: 12px; height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; cursor: pointer; user-select: none; transition: transform 0.2s, background 0.2s; margin-bottom: 12px; }
+  .flashcard:hover { background: #16223be6; }
+  .flashcard-hint { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+  .quiz-q { margin-bottom: 15px; padding: 12px; background: #0f172a; border-radius: 8px; border: 1px solid var(--border); }
+  .quiz-options { display: grid; gap: 8px; margin-top: 8px; }
+  .quiz-opt { text-align: left; padding: 8px 12px; background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 6px; cursor: pointer; }
+  .quiz-opt.correct { background: rgba(34, 197, 94, 0.25); border-color: #22c55e; }
+  .quiz-opt.wrong { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; }
+  .goal-box { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--border); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>DSA Exam Revision Dashboard</h1>
+      <p style="color:var(--muted); font-size:0.9rem;">B.Tech CSE 3rd Sem — Interactive Tracker, Flip-Cards & Scored Quiz</p>
+    </div>
+    <div class="countdown-box">
+      <span>Exam Date:</span>
+      <input type="date" id="examDate" onchange="updateCountdown()">
+      <strong id="daysLeft" style="color:var(--accent);">14 Days Left</strong>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Column 1: Topic Tracker & Filter -->
+    <div class="card">
+      <h2>
+        <span>1. Syllabus Progress</span>
+        <span id="progressText">0% (0/8)</span>
+      </h2>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+
+      <!-- Interactive Control 1: Filter Buttons -->
+      <div class="filter-group">
+        <button class="btn active" onclick="filterTopics('All', this)">All</button>
+        <button class="btn" onclick="filterTopics('Easy', this)">Easy</button>
+        <button class="btn" onclick="filterTopics('Medium', this)">Medium</button>
+        <button class="btn" onclick="filterTopics('Hard', this)">Hard</button>
+        <button class="btn btn-danger" onclick="resetDashboard()">Reset All</button>
+      </div>
+
+      <!-- Interactive Control 2: Topic Checkboxes -->
+      <div id="topicList"></div>
+
+      <!-- Interactive Control 3: Daily Study Hours Slider -->
+      <div class="goal-box">
+        <div style="display:flex; justify-content:space-between;">
+          <span>Daily Study Target: <strong id="studyHoursVal" style="color:var(--accent);">3</strong> hrs/day</span>
+          <span id="estCompletion" style="color:var(--muted); font-size:0.85rem;">Est: 8 days to finish</span>
+        </div>
+        <input type="range" id="studySlider" min="1" max="8" step="0.5" value="3" oninput="updateStudyPlan()">
+      </div>
+    </div>
+
+    <!-- Column 2: Flip Cards & Scored Quiz -->
+    <div class="card">
+      <h2>
+        <span>2. Time Complexity Flip-Cards</span>
+        <span id="cardCounter" style="font-size:0.9rem; color:var(--muted);">1 / 5</span>
+      </h2>
+      <!-- Interactive Control 4: Interactive Flip Card -->
+      <div class="flashcard" onclick="flipCard()">
+        <div id="cardTag" style="font-size:0.8rem; color:var(--accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">QUESTION</div>
+        <div id="cardContent" style="font-size:1.15rem; font-weight:600;">Click to reveal answer</div>
+        <div class="flashcard-hint">Click card to flip between Question & Answer</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:24px;">
+        <button class="btn" onclick="prevCard()">&#8592; Previous Card</button>
+        <button class="btn" onclick="nextCard()">Next Card &#8594;</button>
+      </div>
+
+      <!-- Interactive Control 5: Scored Quiz -->
+      <h2>
+        <span>3. Quick Scored Quiz</span>
+        <span id="quizScore">Score: 0 / 3</span>
+      </h2>
+      <div id="quizContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const defaultTopics = [
+    { id: 1, title: "Arrays & Two-Pointer Technique", diff: "Easy", done: true },
+    { id: 2, title: "Singly & Doubly Linked Lists", diff: "Easy", done: true },
+    { id: 3, title: "Stacks & Queues (Infix to Postfix)", diff: "Medium", done: false },
+    { id: 4, title: "Binary Search Tree (BST) Operations", diff: "Medium", done: false },
+    { id: 5, title: "AVL Tree Rotations (LL, RR, LR, RL)", diff: "Hard", done: false },
+    { id: 6, title: "Graph Traversals: BFS & DFS", diff: "Medium", done: false },
+    { id: 7, title: "Dijkstra's Shortest Path Algorithm", diff: "Hard", done: false },
+    { id: 8, title: "Minimum Spanning Tree (Prim's & Kruskal's)", diff: "Hard", done: false }
+  ];
+
+  let topics = JSON.parse(JSON.stringify(defaultTopics));
+  let currentFilter = 'All';
+
+  const flashcards = [
+    { q: "Worst-case & Balanced Time Complexity of BST Search?", a: "Balanced: O(log n) | Worst-case (Skewed): O(n)" },
+    { q: "Valid Balance Factor values in an AVL Tree?", a: "Balance Factor = Height(Left) - Height(Right) in {-1, 0, +1}" },
+    { q: "Auxiliary Data Structures used by BFS and DFS?", a: "BFS uses a Queue (FIFO) | DFS uses a Stack (LIFO) or Recursion" },
+    { q: "Time Complexity of Dijkstra's Algorithm with Min-Heap?", a: "O((V + E) log V) where V = vertices, E = edges" },
+    { q: "Which BST Traversal always outputs keys in ascending sorted order?", a: "Inorder Traversal (Left -> Root -> Right)" }
+  ];
+  let cardIndex = 0;
+  let showingAnswer = false;
+
+  const quizData = [
+    {
+      q: "Q1: Which graph representation is most memory-efficient for sparse graphs?",
+      opts: ["Adjacency Matrix O(V^2)", "Adjacency List O(V + E)", "Incidence Matrix O(V * E)"],
+      ans: 1,
+      picked: null
+    },
+    {
+      q: "Q2: Inserting 30, 20, 10 into an empty AVL tree triggers which rotation?",
+      opts: ["LL (Single Right Rotation)", "RR (Single Left Rotation)", "LR (Left-Right Rotation)"],
+      ans: 0,
+      picked: null
+    },
+    {
+      q: "Q3: Why does Dijkstra's algorithm fail with negative weight edges?",
+      opts: ["It uses a Queue instead of Stack", "Greedy choice assumes settled vertex distance never decreases", "Time complexity becomes O(1)"],
+      ans: 1,
+      picked: null
+    }
+  ];
+
+  function initDate() {
+    const d = new Date();
+    d.setDate(d.getDate() + 14);
+    document.getElementById('examDate').value = d.toISOString().split('T')[0];
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    const target = new Date(document.getElementById('examDate').value);
+    const now = new Date();
+    const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+    const el = document.getElementById('daysLeft');
+    el.textContent = diff >= 0 ? diff + " Days Left" : "Exam Passed";
+  }
+
+  function renderTopics() {
+    const list = document.getElementById('topicList');
+    list.innerHTML = '';
+    const filtered = topics.filter(t => currentFilter === 'All' || t.diff === currentFilter);
+    filtered.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'topic-item';
+      div.innerHTML = `
+        <label>
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTopic(${t.id})">
+          <span style="${t.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${t.title}</span>
+        </label>
+        <span class="badge ${t.diff}">${t.diff}</span>
+      `;
+      list.appendChild(div);
+    });
+    updateProgress();
+    updateStudyPlan();
+  }
+
+  function toggleTopic(id) {
+    const item = topics.find(t => t.id === id);
+    if (item) item.done = !item.done;
+    renderTopics();
+  }
+
+  function filterTopics(diff, btn) {
+    currentFilter = diff;
+    document.querySelectorAll('.filter-group .btn').forEach(b => {
+      if (!b.classList.contains('btn-danger')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+    renderTopics();
+  }
+
+  function updateProgress() {
+    const doneCount = topics.filter(t => t.done).length;
+    const pct = Math.round((doneCount / topics.length) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `${pct}% (${doneCount}/${topics.length})`;
+  }
+
+  function updateStudyPlan() {
+    const hrs = parseFloat(document.getElementById('studySlider').value);
+    document.getElementById('studyHoursVal').textContent = hrs;
+    const remaining = topics.filter(t => !t.done).length;
+    const daysNeeded = Math.ceil((remaining * 3.5) / hrs);
+    document.getElementById('estCompletion').textContent = remaining === 0 ? "All topics completed!" : `Est: ${daysNeeded} day(s) to finish remaining`;
+  }
+
+  function renderCard() {
+    const card = flashcards[cardIndex];
+    document.getElementById('cardCounter').textContent = `${cardIndex + 1} / ${flashcards.length}`;
+    document.getElementById('cardTag').textContent = showingAnswer ? "ANSWER" : "QUESTION";
+    document.getElementById('cardTag').style.color = showingAnswer ? "var(--accent2)" : "var(--accent)";
+    document.getElementById('cardContent').textContent = showingAnswer ? card.a : card.q;
+  }
+
+  function flipCard() {
+    showingAnswer = !showingAnswer;
+    renderCard();
+  }
+
+  function nextCard() {
+    cardIndex = (cardIndex + 1) % flashcards.length;
+    showingAnswer = false;
+    renderCard();
+  }
+
+  function prevCard() {
+    cardIndex = (cardIndex - 1 + flashcards.length) % flashcards.length;
+    showingAnswer = false;
+    renderCard();
+  }
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+    let score = 0;
+    quizData.forEach((item, qIdx) => {
+      if (item.picked === item.ans) score++;
+      const div = document.createElement('div');
+      div.className = 'quiz-q';
+      let optsHtml = '';
+      item.opts.forEach((opt, oIdx) => {
+        let cls = 'quiz-opt';
+        if (item.picked !== null) {
+          if (oIdx === item.ans) cls += ' correct';
+          else if (oIdx === item.picked) cls += ' wrong';
+        }
+        optsHtml += `<button class="${cls}" onclick="answerQuiz(${qIdx}, ${oIdx})">${opt}</button>`;
+      });
+      div.innerHTML = `<div style="font-weight:600; font-size:0.95rem;">${item.q}</div><div class="quiz-options">${optsHtml}</div>`;
+      container.appendChild(div);
+    });
+    document.getElementById('quizScore').textContent = `Score: ${score} / ${quizData.length}`;
+  }
+
+  function answerQuiz(qIdx, oIdx) {
+    quizData[qIdx].picked = oIdx;
+    renderQuiz();
+  }
+
+  function resetDashboard() {
+    topics = JSON.parse(JSON.stringify(defaultTopics));
+    topics.forEach(t => t.done = false);
+    quizData.forEach(q => q.picked = null);
+    document.getElementById('studySlider').value = 3;
+    cardIndex = 0;
+    showingAnswer = false;
+    initDate();
+    renderTopics();
+    renderCard();
+    renderQuiz();
+  }
+
+  initDate();
+  renderTopics();
+  renderCard();
+  renderQuiz();
+</script>
+<script src="../shared/internship-db.js"></script>
+<script>
+  document.addEventListener('change', () => {
+    if (window.InternshipDB && typeof topics !== 'undefined') {
+      const done = topics.filter(t => t.done).length;
+      window.InternshipDB.save('week1-dsa', 'progress', 'latest', { completed: done, total: topics.length });
+    }
+  });
+</script>
+</body>
+</html>

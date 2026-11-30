@@ -15,7 +15,7 @@ try {
   const rootRes = await fetch(`${base}/`);
   assert.equal(rootRes.status, 200);
   const manifest = await (await fetch(`${base}/projects-manifest.json`)).json();
-  assert.equal(manifest.length, 17, "Manifest must contain all 17 projects");
+  assert.equal(manifest.length, 20, "Manifest must contain all 20 projects (3 Week 1 + 17 Week 2)");
 
   // 2. Verify every launchUrl, secondaryUrl, and downloadUrl returns HTTP 200 and exists on disk
   for (const proj of manifest) {
@@ -40,7 +40,7 @@ try {
   const getRes = await (await fetch(`${base}/api/db/project-08`)).json();
   assert.equal(getRes.records.length, 1);
 
-  console.log("ALL 17 PROJECT ROUTES, EXTENSION ZIPS, AND UNIFIED DB ROUTES RETURNED HTTP 200!");
+  console.log("ALL 20 PROJECT ROUTES, EXTENSION ZIPS, AND UNIFIED DB ROUTES RETURNED HTTP 200!");
 } finally {
   server.close();
   db.close();

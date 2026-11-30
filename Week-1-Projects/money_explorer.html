@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Money Explorer - Student & Tuition Budget</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 20px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+  h1 { font-size: 1.45rem; color: var(--accent); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 15px; margin-bottom: 20px; }
+  .kpi { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
+  .kpi-title { font-size: 0.85rem; color: var(--muted); }
+  .kpi-val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+  .alert-banner { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--amber); padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
+  .btn { background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 7px 13px; border-radius: 6px; cursor: pointer; font-size: 0.88rem; transition: 0.2s; }
+  .btn:hover, .btn.active { background: var(--accent); color: #0f172a; font-weight: 600; border-color: var(--accent); }
+  .btn-warn { background: var(--amber); color: #0f172a; border-color: var(--amber); font-weight: 600; }
+  .cat-bar { margin-bottom: 12px; }
+  .cat-bar-top { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+  .bar-bg { width: 100%; height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s; }
+  .controls-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  input[type="text"], select { background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+  .dup-tag { background: rgba(239, 68, 68, 0.2); color: #f87171; padding: 2px 7px; border-radius: 99px; font-size: 0.75rem; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Smart Money Explorer (Sample Data)</h1>
+      <p style="color:var(--muted); font-size:0.9rem;">Monthly Spending by Category, Duplicate Payment Guard & Savings Slider</p>
+    </div>
+    <button class="btn" onclick="resetExplorer()">&#8634; Reset All Data</button>
+  </header>
+
+  <!-- Interactive Control 1: Duplicate Payment Confirmation Banner -->
+  <div class="alert-banner" id="dupBanner">
+    <div>
+      <strong style="color:var(--amber);">&#9888; Possible duplicate payment detected:</strong>
+      <span style="font-size:0.92rem; margin-left:6px;">"Cloud Server & Domain Lab Renewal" charged twice on 12 Oct (&#8377;850 each). Confirm duplicate to refund?</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-warn" onclick="resolveDuplicate(true)">Confirm & Remove Duplicate (-&#8377;850)</button>
+      <button class="btn" onclick="resolveDuplicate(false)">Keep Both</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-title">Monthly Budget Allowance</div>
+      <div class="kpi-val" style="color:var(--accent);">&#8377;15,000</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">Total Spent This Month</div>
+      <div class="kpi-val" id="totalSpentVal">&#8377;0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">Savings Target</div>
+      <div class="kpi-val" id="savingsTargetVal" style="color:var(--green);">&#8377;3,000</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">Safe-to-Spend Balance</div>
+      <div class="kpi-val" id="safeSpendVal">&#8377;0</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Left Card: Savings Slider & Category Breakdown -->
+    <div class="card">
+      <h2 style="font-size:1.15rem; color:var(--accent); margin-bottom:12px;">1. Savings Target Slider</h2>
+      <!-- Interactive Control 2: Savings Slider -->
+      <div style="background:#0f172a; padding:14px; border-radius:8px; border:1px solid var(--border); margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span>Monthly Savings Goal:</span>
+          <strong id="sliderLabel" style="color:var(--green);">&#8377;3,000</strong>
+        </div>
+        <input type="range" id="savingsSlider" min="500" max="7000" step="250" value="3000" style="width:100%; accent-color:var(--green);" oninput="updateDashboard()">
+        <p id="dailyAllowanceText" style="font-size:0.83rem; color:var(--muted); margin-top:8px;">Daily safe allowance over next 10 days: &#8377;0/day</p>
+      </div>
+
+      <h2 style="font-size:1.15rem; color:var(--accent); margin-bottom:12px;">2. Spending by Category</h2>
+      <div id="categoryBars"></div>
+    </div>
+
+    <!-- Right Card: Filters, Search, Sort & Transactions -->
+    <div class="card">
+      <h2 style="font-size:1.15rem; color:var(--accent); margin-bottom:12px;">3. Interactive Transaction Explorer</h2>
+
+      <!-- Interactive Control 3: Category Filter Buttons -->
+      <div class="controls-row" id="catButtons">
+        <button class="btn active" onclick="setCategory('All', this)">All</button>
+        <button class="btn" onclick="setCategory('Food & Protein', this)">Food & Protein</button>
+        <button class="btn" onclick="setCategory('Tech & Cloud', this)">Tech & Cloud</button>
+        <button class="btn" onclick="setCategory('Books & Notes', this)">Books & Notes</button>
+        <button class="btn" onclick="setCategory('Commute', this)">Commute</button>
+      </div>
+
+      <!-- Interactive Control 4 & 5: Search Input & Sort Selector -->
+      <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+        <input type="text" id="searchInput" placeholder="Search item..." oninput="updateDashboard()" style="flex:1;">
+        <select id="sortSelect" onchange="updateDashboard()">
+          <option value="date-desc">Newest First</option>
+          <option value="amount-desc">Amount: High to Low</option>
+          <option value="amount-asc">Amount: Low to High</option>
+        </select>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const monthlyBudget = 15000;
+  const initialTx = [
+    { id: 1, date: "2026-10-03", title: "DSA Reference Textbook & Graph Notebook", cat: "Books & Notes", amount: 680, dup: false },
+    { id: 2, date: "2026-10-05", title: "Monthly Soybeans, Eggs & Veggies Bulk Pack", cat: "Food & Protein", amount: 1450, dup: false },
+    { id: 3, date: "2026-10-08", title: "EV Scooter Charging & Maintenance Check", cat: "Commute", amount: 420, dup: false },
+    { id: 4, date: "2026-10-12", title: "Cloud Server & Domain Lab Renewal", cat: "Tech & Cloud", amount: 850, dup: false },
+    { id: 5, date: "2026-10-12", title: "Cloud Server & Domain Lab Renewal", cat: "Tech & Cloud", amount: 850, dup: true },
+    { id: 6, date: "2026-10-16", title: "ESP32 Sensor Kit & Jumper Wires", cat: "Tech & Cloud", amount: 1100, dup: false },
+    { id: 7, date: "2026-10-20", title: "Campus Canteen & High-Protein Snacks", cat: "Food & Protein", amount: 920, dup: false },
+    { id: 8, date: "2026-10-24", title: "University Past Exam Question Bank Print", cat: "Books & Notes", amount: 340, dup: false }
+  ];
+
+  let transactions = JSON.parse(JSON.stringify(initialTx));
+  let activeCat = 'All';
+
+  function resolveDuplicate(removeIt) {
+    if (removeIt) {
+      transactions = transactions.filter(t => !t.dup);
+    } else {
+      transactions.forEach(t => t.dup = false);
+    }
+    document.getElementById('dupBanner').style.display = 'none';
+    updateDashboard();
+  }
+
+  function setCategory(cat, btn) {
+    activeCat = cat;
+    document.querySelectorAll('#catButtons .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateDashboard();
+  }
+
+  function updateDashboard() {
+    const savingsTarget = parseInt(document.getElementById('savingsSlider').value, 10);
+    const totalSpent = transactions.reduce((acc, t) => acc + t.amount, 0);
+    const safeToSpend = monthlyBudget - totalSpent - savingsTarget;
+
+    document.getElementById('totalSpentVal').innerHTML = `&#8377;${totalSpent.toLocaleString('en-IN')}`;
+    document.getElementById('savingsTargetVal').innerHTML = `&#8377;${savingsTarget.toLocaleString('en-IN')}`;
+    document.getElementById('sliderLabel').innerHTML = `&#8377;${savingsTarget.toLocaleString('en-IN')}`;
+
+    const safeEl = document.getElementById('safeSpendVal');
+    safeEl.innerHTML = `&#8377;${safeToSpend.toLocaleString('en-IN')}`;
+    safeEl.style.color = safeToSpend >= 0 ? 'var(--text)' : 'var(--red)';
+
+    const daily = Math.max(0, Math.round(safeToSpend / 10));
+    document.getElementById('dailyAllowanceText').innerHTML = safeToSpend >= 0
+      ? `Safe daily spending for next 10 days: <strong>&#8377;${daily}/day</strong>`
+      : `<span style="color:var(--red);">Over target by &#8377;${Math.abs(safeToSpend)}! Lower savings slider or remove duplicate.</span>`;
+
+    // Category Breakdown Bars
+    const cats = ["Food & Protein", "Tech & Cloud", "Books & Notes", "Commute"];
+    const barsEl = document.getElementById('categoryBars');
+    barsEl.innerHTML = '';
+    cats.forEach(c => {
+      const sum = transactions.filter(t => t.cat === c).reduce((a, b) => a + b.amount, 0);
+      const pct = totalSpent > 0 ? Math.round((sum / totalSpent) * 100) : 0;
+      barsEl.innerHTML += `
+        <div class="cat-bar">
+          <div class="cat-bar-top">
+            <span>${c}</span>
+            <strong>&#8377;${sum} (${pct}%)</strong>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    });
+
+    // Filter & Sort Table
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const sortMode = document.getElementById('sortSelect').value;
+
+    let filtered = transactions.filter(t => {
+      const matchCat = activeCat === 'All' || t.cat === activeCat;
+      const matchQ = t.title.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+
+    if (sortMode === 'amount-desc') filtered.sort((a, b) => b.amount - a.amount);
+    else if (sortMode === 'amount-asc') filtered.sort((a, b) => a.amount - b.amount);
+    else filtered.sort((a, b) => b.date.localeCompare(a.date));
+
+    const tbody = document.getElementById('txBody');
+    tbody.innerHTML = '';
+    filtered.forEach(t => {
+      tbody.innerHTML += `
+        <tr>
+          <td style="color:var(--muted);">${t.date}</td>
+          <td>${t.title} ${t.dup ? '<span class="dup-tag">DUPLICATE?</span>' : ''}</td>
+          <td>${t.cat}</td>
+          <td style="font-weight:600;">&#8377;${t.amount}</td>
+        </tr>
+      `;
+    });
+  }
+
+  function resetExplorer() {
+    transactions = JSON.parse(JSON.stringify(initialTx));
+    activeCat = 'All';
+    document.getElementById('savingsSlider').value = 3000;
+    document.getElementById('searchInput').value = '';
+    document.getElementById('sortSelect').value = 'date-desc';
+    document.getElementById('dupBanner').style.display = 'flex';
+    const btns = document.querySelectorAll('#catButtons .btn');
+    btns.forEach((b, i) => b.classList.toggle('active', i === 0));
+    updateDashboard();
+  }
+
+  updateDashboard();
+</script>
+<script src="../shared/internship-db.js"></script>
+<script>
+  document.addEventListener('change', () => {
+    if (window.InternshipDB && typeof transactions !== 'undefined') {
+      const totalSpent = transactions.reduce((s, t) => s + t.amount, 0);
+      window.InternshipDB.save('week1-money', 'budget', 'latest', { totalSpent, txCount: transactions.length });
+    }
+  });
+</script>
+</body>
+</html>
