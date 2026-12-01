@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚀 GenAI Internship — Week 2 Portfolio (All 17 Projects)
+# 🚀 GenAI Internship — Week 1 & 2 Portfolio (All 20 Projects)
 
 **Bharat Space Education Research Centre · GenAI Internship**  
 *Instructor: Karan Bagul*
