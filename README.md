@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚀 GenAI Internship — Week 1 & 2 Portfolio (All 20 Projects)
+# 🚀 GenAI Internship — Portfolio (All 20 Projects)
 
 **Bharat Space Education Research Centre · GenAI Internship**  
 *Instructor: Karan Bagul*
@@ -18,7 +18,7 @@
 
 ## 📋 Overview
 
-This repository houses all **17 projects** from **Week 2** of the Bharat Space Education Research Centre GenAI Internship. While the minimum requirement is 8 projects (at least 2 per section), this workspace is structured to build, test, and document **all 17 projects**—each in its own self-contained folder with runnable source code, documentation, and prompt logs (`prompts.md`).
+This repository houses all **20 projects** from **Week 1&2** of the Bharat Space Education Research Centre GenAI Internship. While the minimum requirement is 8 projects (at least 2 per section), this workspace is structured to build, test, and document **all 20 projects**—each in its own self-contained folder with runnable source code, documentation, and prompt logs (`prompts.md`).
 
 ---
 
